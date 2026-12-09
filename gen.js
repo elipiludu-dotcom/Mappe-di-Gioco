@@ -108,9 +108,10 @@ function genBuilding(p){
       for(let i=0;i<Math.floor(r.area/14);i++)tryPlace(r,R()<.5?'botte':'cassa',.6,{},{wall:true,noRot:true});
     } else if(r.type==='dispensa'){
       for(let i=0;i<2;i++)tryPlace(r,'scaffale',1.4,{},{wall:true,side:ri(0,3),d:.55,k:.7});
-      for(let i=0;i<Math.floor(r.area/6);i++)tryPlace(r,R()<.55?'botte':'cassa',.65,{},{wall:true,noRot:true,k:.8});
+      for(let i=0;i<2;i++)tryPlace(r,'sacchi',1.1,{},{wall:true,noRot:true,k:.8});
+      for(let i=0;i<Math.floor(r.area/7);i++)tryPlace(r,R()<.5?'botte':R()<.5?'barile':'cassa',.65,{},{wall:true,noRot:true,k:.8});
     } else {
-      const nb=r.area>40?2:1; for(let i=0;i<nb;i++){ const b=tryPlace(r,'letto',1.2,{},{wall:true,side:0,d:1.25,k:.7,noRot:true}); }
+      const nb=r.area>40?2:1; for(let i=0;i<nb;i++){ const b=tryPlace(r,'letto',1.2,{pal:pick(['rosso','verde','grigio','blu'])},{wall:true,side:0,d:1.25,k:.7,noRot:true}); }
       tryPlace(r,'baule',.8,{},{wall:true,k:.8}); addObj('tappeto',cx,cy+.6,0,{s:.8});
       if(r.area>34)tryPlace(r,'tavolo_tondo',1.0,{s:.6},{k:.8}); }
     // torce

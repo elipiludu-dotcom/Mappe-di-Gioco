@@ -99,8 +99,10 @@ function solid(c,pathFn,o={}){
   const bb=o.bb||[-20,-20,40,40];
   const g=c.createLinearGradient(bb[0],bb[1],bb[0]+bb[2],bb[1]+bb[3]); g.addColorStop(0,'rgba(255,238,205,.20)'); g.addColorStop(.5,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.38)');
   c.fillStyle=g; pathFn(); c.fill();
-  if(o.after)o.after(); c.restore();
-  c.save(); pathFn(); c.lineWidth=o.lw??1.3; c.strokeStyle='rgba(10,6,2,.78)'; c.stroke(); c.restore(); }
+  if(o.after)o.after();
+  if(!o.noBevel){ c.save(); c.lineWidth=1.6; c.translate(1.6,1.6); c.strokeStyle='rgba(255,236,200,.34)'; pathFn(); c.stroke(); c.restore(); c.save(); c.lineWidth=1.8; c.translate(-1.8,-1.8); c.strokeStyle='rgba(0,0,0,.42)'; pathFn(); c.stroke(); c.restore(); }
+  c.restore();
+  c.save(); pathFn(); c.lineJoin='round'; c.lineWidth=(o.lw??1.3)*1.7; c.strokeStyle='rgba(8,5,2,.94)'; c.stroke(); c.restore(); }
 function softShadow(c,fn,blur=9,a=.55,dx=4,dy=6){ if(!GL.shadows)return; c.save(); c.shadowColor=`rgba(0,0,0,${a})`; c.shadowBlur=blur*K; c.shadowOffsetX=dx*K; c.shadowOffsetY=dy*K; c.fillStyle='#000'; fn(); c.fill(); c.restore(); }
 
 /* ---------- terreni ---------- */

@@ -1,5 +1,5 @@
 /* Rendering della mappa completa */
-const AMB={day:[204,194,180],night:[62,76,118],torch:[58,54,72]};
+const AMB={day:[228,219,204],night:[98,112,158],torch:[88,82,104]};
 function mergeWalls(unit){
   const H={},V={}; for(const s of unit){ if(s[1]===s[3]){ (H[s[1]]=H[s[1]]||[]).push(Math.min(s[0],s[2])); } else { (V[s[0]]=V[s[0]]||[]).push(Math.min(s[1],s[3])); } }
   const out=[];
@@ -29,7 +29,7 @@ function drawObjects(c,map,k,sel){
     c.drawImage(sp.cv,-sp.ex,-sp.ey,sp.ex*2,sp.ey*2); c.restore(); } }
 function lightPass(c,map,mode){
   const W=map.w*S,H=map.h*S; const lights=(mode==='day')?[]:lightsOf(map);
-  applyLighting(c,W,H,{ambient:AMB[mode],lights,vig:mode==='day'?.32:.5,gradient:mode==='day'?['rgba(40,30,10,.12)','rgba(0,0,0,0)']:null}); }
+  applyLighting(c,W,H,{ambient:AMB[mode],lights,vig:mode==='day'?.2:.36,gradient:mode==='day'?['rgba(40,30,10,.12)','rgba(0,0,0,0)']:null}); }
 // rendering completo (stampa / anteprima)
 async function renderMap(map,k,o={}){
   const prog=o.prog; const under=o.under||await renderUnder(map,k,prog);

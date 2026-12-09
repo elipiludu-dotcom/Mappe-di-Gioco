@@ -5,15 +5,25 @@ const OBJ={
   sedia:{n:'Sedia',cat:'Locanda',z:2,ext:()=>[18,18],draw:c=>chair(c,0,0,0,40),sh:[6,.55,3,4]},
   botte:{n:'Botte',cat:'Locanda',z:2,ext:()=>[28,30],draw:c=>barrel(c,0,0,46,38,0),sh:[12,.6,5,8]},
   cassa:{n:'Cassa',cat:'Locanda',z:2,ext:()=>[26,26],draw:c=>crate(c,0,0,36,0),sh:[8,.6,3,5]},
-  letto:{n:'Letto',cat:'Locanda',z:2,ext:()=>[44,58],draw:c=>bed(c,0,0,72,104),sh:[14,.6,6,9]},
+  letto:{n:'Letto',cat:'Locanda',z:2,ext:()=>[44,58],draw:(c,o)=>bed(c,0,0,72,104,o.pal||'rosso'),sh:[14,.6,6,9]},
   tappeto:{n:'Tappeto',cat:'Locanda',z:0,ext:()=>[72,52],draw:c=>rug(c,-64,-44,128,88),sh:[6,.35,2,3]},
-  baule:{n:'Baule',cat:'Locanda',z:2,ext:()=>[32,24],draw:c=>chest(c,0,0,52,32),sh:[8,.6,3,5]},
+  baule:{n:'Baule',cat:'Locanda',z:2,ext:()=>[32,24],draw:(c,o)=>chest(c,0,0,52,32,o.open),sh:[8,.6,3,5]},
   camino:{n:'Camino',cat:'Locanda',z:2,light:{r:7,a:1,col:'255,150,55'},ext:()=>[60,30],draw:c=>fireplace(c,-48,-19,96,38),sh:[10,.6,4,6]},
-  scaffale:{n:'Scaffale bottiglie',cat:'Locanda',z:2,ext:()=>[66,18],draw:c=>bottleShelf(c,-60,-9,120,18),sh:[6,.55,2,4]},
+  scaffale:{n:'Scaffale con bottiglie e libri',cat:'Locanda',z:2,ext:()=>[66,16],draw:c=>bottleShelf(c,-60,-11,120,22),sh:[6,.55,2,4]},
   scalini:{n:'Scalini',cat:'Locanda',z:1,ext:()=>[28,28],draw:c=>steps(c,-24,-24,48,48),sh:[7,.55,3,5]},
   boccale:{n:'Boccale',cat:'Locanda',z:3,ext:()=>[10,10],draw:c=>mug(c,0,0),sh:[3,.5,1.5,2.5]},
   piatto:{n:'Piatto',cat:'Locanda',z:3,ext:()=>[16,16],draw:c=>plate(c,0,0,12),sh:[4,.5,2,3]},
   porta:{n:'Porta',cat:'Locanda',z:1,ext:o=>[(o.len||44)/2+4,16],draw:(c,o)=>doorSprite(c,o.len||44),sh:[5,.5,2,3]},
+  tavolo_alchimista:{n:'Tavolo da alchimista',cat:'Locanda',z:2,ext:o=>[(o.len||2)*24+4,28],draw:(c,o)=>woodTable(c,(o.len||2)*48,50,'alchimia'),sh:[10,.6,4,7]},
+  tavolo_studio:{n:'Tavolo da studio',cat:'Locanda',z:2,ext:o=>[(o.len||2)*24+4,28],draw:(c,o)=>woodTable(c,(o.len||2)*48,50,'studio'),sh:[10,.6,4,7]},
+  rastrelliera:{n:'Rastrelliera armi',cat:'Locanda',z:2,ext:()=>[58,16],draw:c=>weaponRack(c,112,28),sh:[8,.6,3,5]},
+  sacchi:{n:'Sacchi',cat:'Locanda',z:2,ext:()=>[44,28],draw:c=>sacks(c,0,0,3),sh:[8,.55,3,5]},
+  barile:{n:'Barile (coperchio)',cat:'Locanda',z:2,ext:()=>[22,22],draw:c=>barrelTop(c,18),sh:[8,.6,3,5]},
+  sgabello:{n:'Sgabello',cat:'Locanda',z:2,ext:()=>[14,14],draw:c=>stool(c,0,0,11),sh:[6,.55,2,4]},
+  scrigno_aperto:{n:'Scrigno aperto con oro',cat:'Locanda',z:2,ext:()=>[32,24],draw:c=>chest(c,0,0,52,32,true),sh:[8,.6,3,5]},
+  tesoro:{n:'Mucchio di monete',cat:'Locanda',z:2,ext:()=>[44,40],draw:c=>goldPile(c,0,0,34),sh:[6,.5,2,3]},
+  libro:{n:'Libro',cat:'Locanda',z:3,ext:()=>[22,16],draw:c=>openBook(c,0,0,12,16,0),sh:[3,.5,1.5,2.5]},
+  candela:{n:'Candela',cat:'Locanda',z:3,light:{r:2.6,a:.55,col:'255,170,70'},ext:()=>[10,10],draw:c=>candle(c,0,0),sh:[3,.5,1.5,2.5]},
   torcia:{n:'Torcia',cat:'Locanda',z:5,light:{r:5.2,a:.95,col:'255,165,70'},ext:()=>[16,16],draw:c=>drawFlame(c,0,0,5),sh:null},
   albero:{n:'Albero',cat:'Natura',z:4,ext:o=>[(o.r||56)+10,(o.r||56)+10],draw:(c,o)=>tree(c,0,0,o.r||56,TREE_PAL[o.pal||'verde']),sh:null,under:(c,o)=>treeShadow(c,0,0,o.r||56)},
   cespuglio:{n:'Cespuglio',cat:'Natura',z:3,ext:o=>[(o.r||26)+8,(o.r||26)+8],draw:(c,o)=>{tree(c,0,0,o.r||26,TREE_PAL.cespuglio); if(o.fiori){for(let i=0;i<7;i++){const a=rnd(0,TAU),d=rnd(0,(o.r||26)*.55);flower(c,Math.cos(a)*d,Math.sin(a)*d,rnd(3.2,5.2));}}},sh:null,under:(c,o)=>treeShadow(c,0,0,(o.r||26)*.9)},
@@ -28,7 +38,7 @@ const OBJ={
 };
 const CATS=['Locanda','Natura','Decorazioni'];
 // elementi ritagliabili (arredi in scala)
-const CUTOUT=['tavolo_tondo','tavolo_lungo','sedia','botte','cassa','letto','tappeto','baule','camino','scaffale','scalini','boccale','piatto','porta','pozzo','tronco','carro','roccia','falo'];
+const CUTOUT=['tavolo_alchimista','tavolo_studio','rastrelliera','sacchi','barile','sgabello','scrigno_aperto','tesoro','libro','candela','tavolo_tondo','tavolo_lungo','sedia','botte','cassa','letto','tappeto','baule','camino','scaffale','scalini','boccale','piatto','porta','pozzo','tronco','carro','roccia','falo'];
 const spriteCache=new Map();
 function objExt(o){ const d=OBJ[o.type]; const e=d.ext(o); const s=o.s||1; return [e[0]*s,e[1]*s]; }
 function getSprite(o,k,shadows=false){

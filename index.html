@@ -37,7 +37,7 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 .stage{flex:1;overflow:auto;background:#0b0907;position:relative}.stage .wrap{position:relative;display:inline-block;margin:20px}.stage canvas{display:block}.stage #ov{position:absolute;left:0;top:0}
 .side{width:230px;background:var(--bg2);border-left:1px solid var(--line);overflow:auto;padding:10px;flex:none}.side h3{font-size:14px;margin:10px 0 6px}.side .lib{display:flex;flex-wrap:wrap;gap:5px}.side .chip{font-size:12.5px;padding:5px 9px;border-radius:8px}
 .hint{color:var(--mut);font-size:12.5px}
-#busy{position:fixed;inset:0;background:rgba(10,8,5,.78);display:none;align-items:center;justify-content:center;z-index:50}#busy.on{display:flex}#busy .bx{background:var(--bg2);border:1px solid var(--gold);border-radius:14px;padding:22px 28px;min-width:300px;text-align:center}.bar2{height:8px;background:var(--bg3);border-radius:9px;margin-top:12px;overflow:hidden}.bar2 i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+#busy{position:fixed;inset:0;background:rgba(10,8,5,.78);display:none;align-items:center;justify-content:center;z-index:50}#busy.on{display:flex}.spin{width:34px;height:34px;border:4px solid var(--bg3);border-top-color:var(--gold);border-radius:50%;margin:0 auto 12px;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}#busy .bx{background:var(--bg2);border:1px solid var(--gold);border-radius:14px;padding:22px 28px;min-width:300px;text-align:center}.bar2{height:8px;background:var(--bg3);border-radius:9px;margin-top:12px;overflow:hidden}.bar2 i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
 .sheetprev{display:flex;gap:14px;flex-wrap:wrap}.sheetprev canvas{background:#fff;border:1px solid var(--line);max-width:360px;height:auto}
 .cut{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px}.cut .row{margin:2px 0}.cut input[type=number]{width:60px}
 @media(max-width:900px){nav{width:62px}nav .logo{font-size:0}nav button{font-size:0}nav button:before{font-size:20px;content:attr(data-i)}.two{grid-template-columns:1fr}.side{width:170px}}
@@ -45,7 +45,7 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 <nav><div class="logo">Mappe<br>di Gioco</div>
 <button data-v="archive" data-i="🗺" class="on">🗺 Le mie mappe</button><button data-v="new" data-i="✚">✚ Nuova mappa</button><button data-v="cut" data-i="✂">✂ Arredi da ritagliare</button><button data-v="print" data-i="🖨">🖨 Stampa</button><button data-v="set" data-i="⚙">⚙ Impostazioni</button></nav>
 <main>
-<section class="view on" id="v-archive"><div class="top"><h2>Le mie mappe</h2><button class="btn pri" onclick="show('new')">+ Nuova mappa</button></div><div class="grid" id="mapGrid"></div></section>
+<section class="view on" id="v-archive"><div class="top"><h2>Le mie mappe</h2><button class="btn pri" onclick="show('new')">+ Nuova mappa</button></div><div id="bkInfo"></div><div class="grid" id="mapGrid"></div></section>
 
 <section class="view" id="v-new"><div class="top"><h2>Nuova mappa</h2></div>
 <div class="two"><div>
@@ -58,7 +58,7 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 <div class="card"><h3>Luce</h3><div class="seg" id="lightSeg"><button data-l="day" class="on">☀ Giorno</button><button data-l="night">☾ Notte</button><button data-l="torch">🔥 Torce</button></div></div>
 </div><div>
 <div class="top" style="margin-bottom:10px"><input type="text" id="nmName" placeholder="Nome mappa" style="flex:1;min-width:160px">
-<button class="btn pri" id="bGen">Genera</button><button class="btn" id="bVar">Un'altra variante</button><button class="btn" id="bKeep">Mantieni il fiume, cambia il resto</button><button class="btn pri" id="bOpen" disabled>Apri nell'editor</button></div>
+<button class="btn pri" id="bGen">Genera</button><button class="btn" id="bVar">Un'altra variante</button><button class="btn" id="bKeep">Mantieni il fiume, cambia il resto</button><button class="btn pri" id="bOpen" disabled>Apri nell'editor</button><button class="btn" id="bSaveNew" disabled>Salva senza aprire</button></div>
 <div class="prev" id="prev"><div class="hint" style="padding:90px 0">Scegli un luogo e premi «Genera».</div></div>
 <div class="soon"><b>In arrivo ✦</b> Descrivi la scena a parole e l'IA la costruisce per te. Per ora scegli dai menu qui accanto.<textarea rows="2" disabled placeholder="es. «una locanda di montagna con il fuoco acceso e una cantina»"></textarea></div>
 </div></div></section>
@@ -79,7 +79,8 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 <div class="card"><h3>Opzioni</h3>
 <div class="row"><label>Luce</label><div class="seg" id="prLight"><button data-l="day" class="on">☀</button><button data-l="night">☾</button><button data-l="torch">🔥</button></div></div>
 <div class="row"><label>Orientamento fogli</label><select id="prOri"><option value="auto">Automatico</option><option value="portrait">Verticale (7×10)</option><option value="landscape">Orizzontale (10×7)</option></select></div>
-<div class="row"><label>Qualità</label><select id="prQ"><option value="2">Standard (veloce)</option><option value="3">Alta (più lenta)</option></select></div>
+<div class="row"><label>Qualità</label><select id="prQ"><option value="3">Buona (144 dpi, più veloce)</option><option value="4" selected>Alta (192 dpi, consigliata)</option><option value="5">Massima (240 dpi, molto lenta)</option></select></div>
+<div class="row"><label>Luminosità stampa</label><select id="prBright"><option value="1">Come a schermo</option><option value="1.12" selected>Più chiara (consigliata)</option><option value="1.25">Molto più chiara</option></select></div>
 <div class="row"><label>Poco inchiostro</label><label class="sw"><input type="checkbox" id="prInk"><span></span></label></div>
 <p class="hint">Scala 1 quadretto = 25,4 mm. Fogli A4, 7×10 quadretti, con segni di taglio, sigla del foglio e una piccola sovrapposizione a destra e in basso. Stampa al 100%, senza «adatta alla pagina».</p></div>
 <button class="btn pri" id="prGo" style="width:100%;padding:12px">Scarica PDF (A4)</button></div>
@@ -90,9 +91,11 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 <div class="card"><div class="cut" id="cutList"></div></div><div class="sheetprev" id="cutPrev"></div></section>
 
 <section class="view" id="v-set"><div class="top"><h2>Impostazioni</h2></div>
-<div class="card"><h3>Copia di sicurezza</h3><p class="hint">Le mappe sono salvate solo su questo dispositivo, in questo browser. Se vuoi spostarle o tenerne una copia, esportale in un file.</p>
-<button class="btn" id="bExp">Esporta tutte le mappe</button> <label class="btn" style="display:inline-block">Importa da file<input type="file" id="bImp" accept=".json" style="display:none"></label></div></section>
+<div class="card"><h3>Backup automatico in una cartella</h3><p class="hint">Scegli una cartella del computer (meglio una sincronizzata con Google Drive o OneDrive): ogni volta che salvi una mappa ne viene scritta una copia lì. Funziona con Chrome sul computer; sul telefono usa l'esportazione manuale.</p>
+<div id="bkState" class="hint" style="margin-bottom:8px"></div><button class="btn pri" id="bkPick">Scegli cartella di backup</button> <button class="btn" id="bkNow">Fai il backup di tutto adesso</button></div>
+<div class="card"><h3>Copia di sicurezza</h3><p class="hint">Le mappe sono salvate in questo browser. Se cancelli i dati del sito o cambi dispositivo le perdi: tieni una copia.</p>
+<button class="btn" id="bExp">Esporta tutte le mappe</button> <label class="btn" style="display:inline-block">Importa da file<input type="file" id="bImp" accept=".json" multiple style="display:none"></label><p class="hint" id="spaceInfo"></p></div></section>
 </main>
-<div id="busy"><div class="bx"><div class="serif" id="busyMsg" style="font-size:18px"></div><div class="bar2"><i id="busyBar"></i></div></div></div>
-<script src="engine.js"></script><script src="objs.js"></script><script src="render.js"></script><script src="gen.js"></script><script src="pdf.js"></script><script src="app.js"></script>
+<div id="busy"><div class="bx"><div class="spin"></div><div class="serif" id="busyMsg" style="font-size:18px"></div><div class="bar2"><i id="busyBar"></i></div><div class="hint" style="margin-top:10px" id="busyNote">Sto lavorando: se la barra si ferma un attimo è normale, non si è bloccato nulla.</div><div class="hint" id="busyTime"></div></div></div>
+<script src="engine.js"></script><script src="art.js"></script><script src="objs.js"></script><script src="render.js"></script><script src="gen.js"></script><script src="pdf.js"></script><script src="app.js"></script>
 </body></html>

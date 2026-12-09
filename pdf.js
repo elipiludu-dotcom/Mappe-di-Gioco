@@ -41,7 +41,7 @@ async function buildMapPdf(big,k,map,plan,o={}){
     const sx=c*plan.cw,sy=r*plan.ch; const cwq=Math.min(plan.cw,map.w-sx),chq=Math.min(plan.ch,map.h-sy);
     const ex=Math.min(map.w,sx+cwq+(sx+cwq<map.w?ov:0))-sx, ey=Math.min(map.h,sy+chq+(sy+chq<map.h?ov:0))-sy;
     const t=document.createElement('canvas'); t.width=Math.round(ex*cell); t.height=Math.round(ey*cell); const x=t.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,t.width,t.height);
-    if(o.lowInk)x.filter='grayscale(1) brightness(1.28) contrast(.78)'; x.drawImage(big,sx*cell,sy*cell,t.width,t.height,0,0,t.width,t.height);
+    { const f=[]; if(o.bright&&o.bright!==1)f.push('brightness('+o.bright+')'); if(o.lowInk)f.push('grayscale(1) brightness(1.28) contrast(.78)'); x.filter=f.join(' ')||'none'; } x.drawImage(big,sx*cell,sy*cell,t.width,t.height,0,0,t.width,t.height);
     const jp=await canvasJpeg(t); const pg=doc.addPage(PW,PH);
     doc.image(pg,jp,t.width,t.height,mx,my,ex*SQ,ey*SQ);
     // segni di taglio ai 4 angoli dell'area 7x10
