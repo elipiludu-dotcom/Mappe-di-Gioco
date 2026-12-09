@@ -13,7 +13,19 @@ const OBJ={
   scalini:{n:'Scalini',cat:'Locanda',z:1,ext:()=>[28,28],draw:c=>steps(c,-24,-24,48,48),sh:[7,.55,3,5]},
   boccale:{n:'Boccale',cat:'Locanda',z:3,ext:()=>[10,10],draw:c=>mug(c,0,0),sh:[3,.5,1.5,2.5]},
   piatto:{n:'Piatto',cat:'Locanda',z:3,ext:()=>[16,16],draw:c=>plate(c,0,0,12),sh:[4,.5,2,3]},
-  porta:{n:'Porta',cat:'Locanda',z:1,ext:o=>[(o.len||44)/2+4,16],draw:(c,o)=>doorSprite(c,o.len||44),sh:[5,.5,2,3]},
+  porta:{n:'Porta di legno',cat:'Porte',z:1,canOpen:true,ext:o=>{const l=o.len||44,T=o.T||19;return o.open?[l/2+8,l+10]:[l/2+6,T/2+6];},draw:(c,o)=>doorGeneric(c,o,'legno',44),sh:[5,.5,2,3]},
+  porta_ferro:{n:'Porta di ferro',cat:'Porte',z:1,canOpen:true,ext:o=>{const l=o.len||44,T=o.T||19;return o.open?[l/2+8,l+10]:[l/2+6,T/2+6];},draw:(c,o)=>doorGeneric(c,o,'ferro',44),sh:[5,.5,2,3]},
+  porta_pietra:{n:'Porta di pietra',cat:'Porte',z:1,canOpen:true,ext:o=>{const l=o.len||44,T=o.T||19;return o.open?[l/2+8,l+10]:[l/2+6,T/2+6];},draw:(c,o)=>doorGeneric(c,o,'pietra',44),sh:[5,.5,2,3]},
+  porta_doppia:{n:'Porta doppia',cat:'Porte',z:1,canOpen:true,ext:o=>{const l=o.len||92,T=o.T||19;return o.open?[l/2+8,l+10]:[l/2+6,T/2+6];},draw:(c,o)=>doorGeneric(c,o,'doppia',92),sh:[5,.5,2,3]},
+  portone:{n:'Portone grande (2 quadretti)',cat:'Porte',z:1,canOpen:true,ext:o=>{const l=o.len||92,T=o.T||19;return o.open?[l/2+8,l+10]:[l/2+6,T/2+6];},draw:(c,o)=>doorGeneric(c,o,'portone',92),sh:[5,.5,2,3]},
+  saracinesca:{n:'Cancello a saracinesca',cat:'Porte',z:1,canOpen:true,ext:o=>[(o.len||44)/2+6,(o.T||19)/2+6],draw:(c,o)=>portcullis(c,o),sh:[5,.5,2,3]},
+  porta_segreta:{n:'Porta segreta (con la S)',cat:'Porte',z:1,canOpen:true,ext:o=>[(o.len||44)/2+6,(o.open?(o.len||44)+10:(o.T||19)/2+6)],draw:(c,o)=>secretDoor(c,o),sh:[5,.5,2,3]},
+  botola:{n:'Botola',cat:'Porte',z:1,canOpen:true,ext:o=>o.open?[30,30]:[22,22],draw:(c,o)=>hatchSprite(c,o),sh:[5,.5,2,3]},
+  finestra:{n:'Finestra',cat:'Porte',z:1,ext:o=>[(o.len||30)/2+6,(o.T||19)/2+4],draw:(c,o)=>windowSprite(c,o),sh:[4,.5,2,3]},
+  arco:{n:'Arco aperto',cat:'Porte',z:1,ext:o=>[(o.len||44)/2+(o.T||21)+4,(o.T||21)/2+6],draw:(c,o)=>archSprite(c,o),sh:[5,.5,2,3]},
+  macerie:{n:'Macerie (terreno difficile)',cat:'Rovine',z:2,dif:1.6,ext:()=>[36,32],draw:c=>rubblePile(c,28),sh:[8,.55,3,5]},
+  colonna:{n:'Colonna',cat:'Rovine',z:2,ext:()=>[24,24],draw:c=>column(c,19),sh:[10,.6,4,6]},
+  colonna_caduta:{n:'Colonna caduta',cat:'Rovine',z:2,ext:()=>[24,64],draw:c=>fallenColumn(c,100,26),sh:[10,.6,4,6]},
   tavolo_alchimista:{n:'Tavolo da alchimista',cat:'Locanda',z:2,ext:o=>[(o.len||2)*24+4,28],draw:(c,o)=>woodTable(c,(o.len||2)*48,50,'alchimia'),sh:[10,.6,4,7]},
   tavolo_studio:{n:'Tavolo da studio',cat:'Locanda',z:2,ext:o=>[(o.len||2)*24+4,28],draw:(c,o)=>woodTable(c,(o.len||2)*48,50,'studio'),sh:[10,.6,4,7]},
   rastrelliera:{n:'Rastrelliera armi',cat:'Locanda',z:2,ext:()=>[58,16],draw:c=>weaponRack(c,112,28),sh:[8,.6,3,5]},
@@ -36,14 +48,14 @@ const OBJ={
   bussola:{n:'Bussola',cat:'Decorazioni',z:5,ext:()=>[44,56],draw:c=>compassSprite(c,26),sh:null},
   titolo:{n:'Cartiglio titolo',cat:'Decorazioni',z:5,ext:()=>[160,38],draw:(c,o)=>titleSprite(c,300,64,o.text||'Mappa',o.sub||'1 quadretto = 1 pollice'),sh:[8,.5,3,4]}
 };
-const CATS=['Locanda','Natura','Decorazioni'];
+const CATS=['Locanda','Porte','Natura','Rovine','Decorazioni'];
 // elementi ritagliabili (arredi in scala)
 const CUTOUT=['tavolo_alchimista','tavolo_studio','rastrelliera','sacchi','barile','sgabello','scrigno_aperto','tesoro','libro','candela','tavolo_tondo','tavolo_lungo','sedia','botte','cassa','letto','tappeto','baule','camino','scaffale','scalini','boccale','piatto','porta','pozzo','tronco','carro','roccia','falo'];
 const spriteCache=new Map();
 function objExt(o){ const d=OBJ[o.type]; const e=d.ext(o); const s=o.s||1; return [e[0]*s,e[1]*s]; }
 function getSprite(o,k,shadows=false){
   const d=OBJ[o.type]; const [ex,ey]=d.ext(o);
-  const key=[o.type,o.seed,o.pal,o.r,o.len,o.wid,o.fiori,o.moss,o.chairs,o.text,o.sub,k,shadows].join('|');
+  const key=[o.type,o.seed,o.pal,o.r,o.len,o.T,o.open,o.flip,o.wid,o.fiori,o.moss,o.chairs,o.text,o.sub,k,shadows].join('|');
   let e=spriteCache.get(key); if(e)return e;
   const pk=K,pr=R; K=k; initTextures(); GL.shadows=shadows; R=mulberry(o.seed||1);
   const cv=newCanvas(ex*2,ey*2),c=ctxOf(cv); c.translate(ex,ey); d.draw(c,o);

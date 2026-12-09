@@ -64,15 +64,16 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 </div></div></section>
 
 <section class="view" id="v-editor">
-<div class="tools"><button data-t="sel" class="on"><span>↖</span>Sposta</button><button data-t="muri"><span>▦</span>Muri</button><button data-t="gomma"><span>⌫</span>Gomma</button>
+<div class="tools"><button data-t="sel" class="on"><span>↖</span>Sposta</button><button data-t="muri"><span>▦</span>Muri</button><button data-t="gomma"><span>⌫</span>Gomma</button><button data-t="terreno"><span>▒</span>Terreno</button>
 <button id="bUndo"><span>↶</span>Annulla</button><button id="bRedo"><span>↷</span>Ripeti</button></div>
 <div class="edmain"><div class="bar"><input type="text" id="edName" style="width:190px"><div class="seg" id="edLight"><button data-l="day">☀</button><button data-l="night">☾</button><button data-l="torch">🔥</button></div>
-<span class="hint">Zoom</span><input type="range" id="zoom" min="30" max="150" value="70" style="width:110px"><label class="hint"><input type="checkbox" id="snap" checked> Aggancia</label>
+<span class="hint">Zoom</span><input type="range" id="zoom" min="30" max="150" value="70" style="width:110px"><label class="hint"><input type="checkbox" id="snap" checked> Aggancia</label><label class="hint"><input type="checkbox" id="difChk"> Icone terreno difficile</label>
+<select id="wallMat" style="display:none"><option value="pietra">Muro: pietra</option><option value="pietra_sottile">pietra sottile</option><option value="pietra_spessa">pietra spessa</option><option value="mattoni">mattoni</option><option value="legno">legno</option><option value="palizzata">palizzata</option><option value="secco">muretto a secco</option><option value="siepe">siepe</option><option value="grotta">roccia di grotta</option></select><select id="paintKind" style="display:none"><option value="mud">Fango</option><option value="tall">Erba alta</option><option value="rubble">Ghiaia e macerie</option><option value="dirt">Terra battuta</option><option value="dry">Erba secca</option><option value="sand">Sabbia</option><option value="snow">Neve</option><option value="leaves">Foglie</option><option value="rimuovi">✕ Rimuovi macchie</option></select>
 <span style="flex:1"></span><button class="btn" id="bSave">Salva</button><button class="btn pri" id="bPrint">Stampa…</button></div>
 <div class="stage" id="stage"><div class="wrap"><canvas id="cv"></canvas><canvas id="ov"></canvas></div></div></div>
 <div class="side"><h3>Oggetto selezionato</h3><div id="props" class="hint">Clicca un oggetto sulla mappa.</div>
 <div id="propBtns" style="display:none;gap:5px;flex-wrap:wrap;margin-top:6px"></div>
-<h3>Aggiungi</h3><div id="lib"></div><p class="hint">Muri: trascina sulla griglia. Gomma: passa sui muri da togliere. Tasti: R ruota, +/− scala, D duplica, Canc elimina, Ctrl+Z annulla.</p></div></section>
+<h3>Aggiungi</h3><div id="lib"></div><p class="hint">Muri: scegli il materiale in alto e trascina sulla griglia. Gomma: passa sui muri da togliere. Terreno: scegli il tipo in alto e dipingi sulla mappa. Tasti: R ruota, +/− scala, D duplica, Canc elimina, Ctrl+Z annulla.</p></div></section>
 
 <section class="view" id="v-print"><div class="top"><h2>Stampa</h2></div><div class="two"><div>
 <div class="card"><h3>Mappa</h3><select id="prMap" style="width:100%"></select></div>
@@ -97,5 +98,5 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 <button class="btn" id="bExp">Esporta tutte le mappe</button> <label class="btn" style="display:inline-block">Importa da file<input type="file" id="bImp" accept=".json" multiple style="display:none"></label><p class="hint" id="spaceInfo"></p></div></section>
 </main>
 <div id="busy"><div class="bx"><div class="spin"></div><div class="serif" id="busyMsg" style="font-size:18px"></div><div class="bar2"><i id="busyBar"></i></div><div class="hint" style="margin-top:10px" id="busyNote">Sto lavorando: se la barra si ferma un attimo è normale, non si è bloccato nulla.</div><div class="hint" id="busyTime"></div></div></div>
-<script src="engine.js"></script><script src="art.js"></script><script src="objs.js"></script><script src="render.js"></script><script src="gen.js"></script><script src="pdf.js"></script><script src="app.js"></script>
+<script src="engine.js"></script><script src="art.js"></script><script src="terrain.js"></script><script src="objs.js"></script><script src="render.js"></script><script src="gen.js"></script><script src="pdf.js"></script><script src="app.js"></script>
 </body></html>

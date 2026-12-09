@@ -1,12 +1,12 @@
 /* Generatori di mappe (misure in quadretti) */
 const PRESETS={
-  outdoor:{radura:{n:'Radura',o:{sentiero:true,alberi:.5,cespugli:true,fiori:true}},
-    foresta:{n:'Foresta fitta',o:{sentiero:true,alberi:1,cespugli:true,fiori:false,massi:true}},
-    rovine:{n:'Rovine',o:{sentiero:true,alberi:.45,rovine:true,massi:true,cespugli:true}},
-    strada:{n:'Strada',o:{strada:true,alberi:.4,cespugli:true,carro:true,massi:true}},
-    riva:{n:'Riva del lago',o:{lago:true,sentiero:true,alberi:.45,cespugli:true,fiori:true,massi:true}},
-    accampamento:{n:'Accampamento',o:{falo:true,carro:true,sentiero:true,alberi:.5,cespugli:true,casse:true}}},
-  building:{locanda:{n:'Locanda',stanze:5},casa:{n:'Casa',stanze:3}}
+  outdoor:{radura:{n:'Radura',o:{sentiero:true,alberi:.5,cespugli:true,fiori:true,erba:'verde',fango:.2,erbaalta:true}},
+    foresta:{n:'Foresta fitta',o:{sentiero:true,alberi:1,cespugli:true,fiori:false,massi:true,erba:'rigogliosa',fango:.4,erbaalta:true}},
+    rovine:{n:'Rovine',o:{sentiero:true,alberi:.45,rovine:true,massi:true,cespugli:true,erba:'verde',fango:.15,ghiaia:true}},
+    strada:{n:'Strada',o:{strada:true,alberi:.4,cespugli:true,carro:true,massi:true,erba:'secca',fango:.5}},
+    riva:{n:'Riva del lago',o:{lago:true,sentiero:true,alberi:.45,cespugli:true,fiori:true,massi:true,erba:'verde',fango:.4,sabbia:true}},
+    accampamento:{n:'Accampamento',o:{falo:true,carro:true,sentiero:true,alberi:.5,cespugli:true,casse:true,erba:'verde',fango:.1}}},
+  building:{locanda:{n:'Locanda',stanze:5},casa:{n:'Casa',stanze:3,muri:'mattoni'}}
 };
 let OCC=[]; let OBJS=[]; let UID=1;
 const free=(x,y,r,k=1)=>OCC.every(c=>Math.hypot(c[0]-x,c[1]-y)>(c[2]+r)*k);
@@ -15,11 +15,21 @@ function addObj(type,x,y,rot=0,extra={}){ const o=Object.assign({id:UID++,type,x
 function freeSpot(w,h,r,tries=200,margin=2,k=1){ for(let i=0;i<tries;i++){ const x=rnd(margin,w-margin),y=rnd(margin,h-margin); if(free(x,y,r,k))return [x,y]; } return null; }
 function occupyPoly(poly,r){ for(let i=0;i<poly.length;i+=3)occupy(poly[i][0]/S,poly[i][1]/S,r); }
 
+function addPatch(m,kind,cx,cy,rx,ry){ m.ground.patches.push({kind,cx:+cx.toFixed(2),cy:+cy.toFixed(2),rx:+rx.toFixed(2),ry:+ry.toFixed(2),rot:+rnd(0,TAU).toFixed(2),seed:ri(1,1e6)}); }
+function genPatches(m,o,W,H){ const g=m.ground; g.patches=[]; const rp=()=>[rnd(1,W-1),rnd(1,H-1)];
+  const nearW=()=>{ if(!g.water.length)return null; const f=pick(g.water); const pts=f.kind==='river'?smooth(f.pts):f.pts.map(p=>[p[0]*S,p[1]*S]); const p=pts[ri(0,pts.length-1)]; const a=rnd(0,TAU),d=rnd(1.2,2.6); return [p[0]/S+Math.cos(a)*d,p[1]/S+Math.sin(a)*d]; };
+  const nm=Math.round((o.fango||0)*7); for(let i=0;i<nm;i++){ const p=(R()<.55&&nearW())||rp(); addPatch(m,'mud',p[0],p[1],rnd(1.2,3.6),rnd(.9,2.4)); }
+  if(o.strada&&g.trails[0]&&nm){ const poly=smooth(g.trails[0].pts); for(let i=0;i<Math.min(6,nm+2);i++){ const p=poly[ri(0,poly.length-1)]; addPatch(m,'mud',p[0]/S+rnd(-.6,.6),p[1]/S+rnd(-.6,.6),rnd(.9,1.7),rnd(.6,1.1)); } }
+  if(o.erbaalta)for(let i=ri(3,5);i>0;i--){ const p=rp(); addPatch(m,'tall',p[0],p[1],rnd(1.6,3.6),rnd(1.2,2.6)); }
+  if(o.ghiaia)for(let i=ri(2,3);i>0;i--){ const p=rp(); addPatch(m,'rubble',p[0],p[1],rnd(1.2,2.4),rnd(1,1.8)); }
+  if(['verde','rigogliosa'].includes(o.erba||'verde'))for(let i=ri(1,3);i>0;i--){ const p=rp(); addPatch(m,'dry',p[0],p[1],rnd(2.5,5),rnd(1.8,3.4)); }
+  if(o.sabbia){ for(const f of g.water){ if(f.kind!=='lake')continue; for(let i=0;i<f.pts.length;i+=5){ if(R()<.7)addPatch(m,'sand',f.pts[i][0]+rnd(-.5,.5),f.pts[i][1]+rnd(-.5,.5),rnd(1.1,1.9),rnd(.8,1.4)); } } }
+  if(o.erba==='autunno'||o.autunno)for(let i=ri(4,6);i>0;i--){ const p=rp(); addPatch(m,'leaves',p[0],p[1],rnd(3,6),rnd(2.4,4.4)); } }
 function newMap(p,name){ return {id:'m'+Date.now().toString(36)+Math.floor(Math.random()*1e4),name,kind:p.kind,w:p.w,h:p.h,seed:p.seed,light:p.light||'day',opts:p.opts||{},preset:p.preset,ground:{water:[],trails:[],floors:[],walls:[]},objects:[]}; }
 
 function genOutdoor(p,keepWater){
   R=mulberry(p.seed); OCC=[]; OBJS=[]; UID=1;
-  const W=p.w,H=p.h,o=p.opts||{}; const m=newMap({...p,kind:'outdoor'},p.name||'Mappa'); const g=m.ground;
+  const W=p.w,H=p.h,o=p.opts||{}; const m=newMap({...p,kind:'outdoor'},p.name||'Mappa'); const g=m.ground; m.showDif=o.segnaDif!==false;
   const horiz=R()<.5; // il fiume scorre da un lato all'altro
   let bridgePt=null,bridgeAng=0;
   const wantRiver=o.fiume;
@@ -44,17 +54,21 @@ function genOutdoor(p,keepWater){
     const poly=smooth(pts); for(let i=0;i<poly.length;i+=3)occupy(poly[i][0]/S,poly[i][1]/S,wd/2/S+.55); }
   if(bridgePt&&o.fiume&&(o.ponte!==false)){ addObj('ponte',bridgePt[0],bridgePt[1],bridgeAng*180/Math.PI,{len:(m._rw||130)+110,wid:60}); }
   delete m._rw;
+  genPatches(m,o,W,H);
   // rovine
-  if(o.rovine){ const sp=freeSpot(W,H,5.2,300,6.5); if(sp){ const rw=ri(7,9),rh=ri(5,6),x0=Math.round(sp[0]-rw/2),y0=Math.round(sp[1]-rh/2); occupy(x0+rw/2,y0+rh/2,5.5);
+  if(o.rovine){ const sp=freeSpot(W,H,5.2,300,6.5); if(sp){ const rw=ri(7,9),rh=ri(5,6),x0=Math.round(sp[0]-rw/2),y0=Math.round(sp[1]-rh/2); occupy(x0+rw/2,y0+rh/2,5.5); const rmat=R()<.65?'pietra':'mattoni';
       const segs=[]; for(let x=0;x<rw;x++){ segs.push([x0+x,y0,x0+x+1,y0]); segs.push([x0+x,y0+rh,x0+x+1,y0+rh]); } for(let y=0;y<rh;y++){ segs.push([x0,y0+y,x0,y0+y+1]); segs.push([x0+rw,y0+y,x0+rw,y0+y+1]); }
-      const gap=ri(1,rw-2); segs.forEach(s=>{ if(R()<.62&&!(s[1]===y0+rh&&s[0]===x0+gap))g.walls.push(s); });
-      g.floors.push({x:x0+1,y:y0+1,w:ri(3,rw-2),h:ri(2,rh-2),kind:'stone'});
+      const gap=ri(1,rw-2); let nb=0; segs.forEach(s=>{ const keep=R()<.6&&!(s[1]===y0+rh&&s[0]===x0+gap); if(keep)g.walls.push([...s,rmat]); else if(nb<7&&R()<.55){ nb++; addObj('macerie',(s[0]+s[2])/2+rnd(-.3,.3),(s[1]+s[3])/2+rnd(-.3,.3),rnd(0,360),{s:rnd(.7,1.1)}); } });
+      for(let x=1;x<rw;x++)for(let y=1;y<rh;y++){ if(R()<.55)g.floors.push({x:x0+x-1,y:y0+y-1,w:1,h:1,kind:'stone'}); }
+      for(const [cx2,cy2] of [[x0,y0],[x0+rw,y0],[x0,y0+rh],[x0+rw,y0+rh]]){ if(R()<.6)addObj('colonna',cx2+rnd(-.2,.2),cy2+rnd(-.2,.2),0); }
+      addObj('colonna_caduta',x0+rw/2+rnd(-2,2),y0+rh/2+rnd(-1,1),rnd(0,180));
+      if(!g.patches.some(p=>p.kind==='rubble'))addPatch(m,'rubble',x0+rw/2,y0+rh/2,rw/2+1.4,rh/2+1.2);
       for(let i=0;i<7;i++)addObj('roccia',x0+rnd(-.5,rw+.5),y0+rnd(-.5,rh+.5),0,{r:rnd(9,17),moss:true}); } }
-  if(o.pozzo){ const s=freeSpot(W,H,1.1,200,3); if(s){ addObj('pozzo',s[0],s[1],0); occupy(s[0],s[1],1.1); } }
-  if(o.falo){ const s=freeSpot(W,H,2.2,200,5); if(s){ addObj('falo',s[0],s[1]); occupy(s[0],s[1],2); for(let i=0;i<3;i++){ const a=i*TAU/3+rnd(-.4,.4); addObj('tronco',s[0]+Math.cos(a)*1.65,s[1]+Math.sin(a)*1.65,a*180/Math.PI+90+rnd(-15,15)); } if(o.casse){ addObj('cassa',s[0]+2.8,s[1]-1.5,rnd(0,90)); addObj('botte',s[0]+3.4,s[1]-.6,0); addObj('cassa',s[0]+3.1,s[1]-2.4,rnd(0,90),{s:.8}); } } }
+  if(o.pozzo){ const s=freeSpot(W,H,1.1,200,3); if(s){ addPatch(m,'dirt',s[0],s[1],1.9,1.7); addObj('pozzo',s[0],s[1],0); occupy(s[0],s[1],1.1); } }
+  if(o.falo){ const s=freeSpot(W,H,2.2,200,5); if(s){ addPatch(m,'dirt',s[0]+.3,s[1]+.2,3.6,3.0); addObj('falo',s[0],s[1]); occupy(s[0],s[1],2); for(let i=0;i<3;i++){ const a=i*TAU/3+rnd(-.4,.4); addObj('tronco',s[0]+Math.cos(a)*1.65,s[1]+Math.sin(a)*1.65,a*180/Math.PI+90+rnd(-15,15)); } if(o.casse){ addObj('cassa',s[0]+2.8,s[1]-1.5,rnd(0,90)); addObj('botte',s[0]+3.4,s[1]-.6,0); addObj('cassa',s[0]+3.1,s[1]-2.4,rnd(0,90),{s:.8}); } } }
   if(o.carro){ const s=freeSpot(W,H,2.0,300,4); if(s){ addObj('carro',s[0],s[1],rnd(0,360)); occupy(s[0],s[1],2.0); } }
   // vegetazione
-  const pals=o.autunno?['giallo','arancio','rosso','giallo','chiaro']:['verde','verde','verde','chiaro'];
+  const pals=(o.autunno||o.erba==='autunno')?['giallo','arancio','rosso','giallo','chiaro']:['verde','verde','verde','chiaro'];
   const dens=o.alberi==null?.5:o.alberi; let N=Math.round(W*H*(.006+.062*dens)*(o.preset==='foresta'?1.2:1)); const clearing=o.preset==='foresta'?[W/2,H/2,4.2]:null; if(clearing)occupy(...clearing);
   for(let i=0;i<N*4&&N>0;i++){ const r=rnd(.95,1.35),x=rnd(-.2,W+.2),y=rnd(-.2,H+.2); if(!free(x,y,r,.62))continue; addObj('albero',x,y,rnd(0,360),{r:r*50,pal:pick(pals)}); occupy(x,y,r); N--; }
   if(o.cespugli!==false&&(o.cespugli||o.fiori)){ let nb=Math.round(W*H*.011); for(let i=0;i<nb*5&&nb>0;i++){ const r=rnd(.45,.7),x=rnd(.3,W-.3),y=rnd(.3,H-.3); if(!free(x,y,r,.55))continue; addObj('cespuglio',x,y,0,{r:r*46,fiori:!!o.fiori&&R()<.45}); occupy(x,y,r*.8); nb--; } }
@@ -73,19 +87,20 @@ function genBuilding(p){
     const size=vert?cand.w:cand.h; const pos=ri(MIN,size-MIN); let a,b; if(vert){ a={x:cand.x,y:cand.y,w:pos,h:cand.h}; b={x:cand.x+pos,y:cand.y,w:cand.w-pos,h:cand.h}; splits.push({vert:true,at:cand.x+pos,from:cand.y,len:cand.h}); } else { a={x:cand.x,y:cand.y,w:cand.w,h:pos}; b={x:cand.x,y:cand.y+pos,w:cand.w,h:cand.h-pos}; splits.push({vert:false,at:cand.y+pos,from:cand.x,len:cand.w}); }
     rects.splice(rects.indexOf(cand),1,a,b); }
   const walls=new Set(); const doors=[]; const key=s=>s.join(',');
-  const line=(vert,at,from,len,doorCells)=>{ for(let i=0;i<len;i++){ if(doorCells.includes(i))continue; walls.add(key(vert?[at,from+i,at,from+i+1]:[from+i,at,from+i+1,at])); } };
+  const outM=MAT[o.muri]?o.muri:'pietra'; const inM=['legno','mattoni','pietra','pietra_sottile'].includes(outM)?outM:'pietra';
+  const line=(vert,at,from,len,doorCells,mat)=>{ for(let i=0;i<len;i++){ if(doorCells.includes(i))continue; walls.add(key(vert?[at,from+i,at,from+i+1,mat]:[from+i,at,from+i+1,at,mat])); } };
   // contorno
-  const fd=ri(2,bw-3); const nd=loc&&R()<.6?ri(2,bw-3):-1;
-  line(false,by,bx,bw,nd>=0?[nd]:[]); line(false,by+bh,bx,bw,[fd]); line(true,bx,by,bh,[]); line(true,bx+bw,by,bh,[]);
-  doors.push({x:bx+fd+.5,y:by+bh,rot:0}); if(nd>=0)doors.push({x:bx+nd+.5,y:by,rot:0});
-  for(const s of splits){ const dc=ri(1,s.len-2); line(s.vert,s.at,s.from,s.len,[dc]); doors.push(s.vert?{x:s.at,y:s.from+dc+.5,rot:90}:{x:s.from+dc+.5,y:s.at,rot:0}); }
-  g.walls=[...walls].map(k=>k.split(',').map(Number));
-  doors.forEach(d=>{ addObj('porta',d.x,d.y,d.rot,{len:44}); occupy(d.x,d.y,.95); });
+  const big=outM==='pietra_spessa'; const dw=big?2:1; const fd=ri(2,bw-2-dw); const nd=loc&&R()<.6?ri(2,bw-3):-1;
+  line(false,by,bx,bw,nd>=0?[nd]:[],outM); line(false,by+bh,bx,bw,big?[fd,fd+1]:[fd],outM); line(true,bx,by,bh,[],outM); line(true,bx+bw,by,bh,[],outM);
+  doors.push({x:bx+fd+dw/2,y:by+bh,rot:0,type:big?'portone':'porta',len:big?92:44,T:MAT[outM].T-2}); if(nd>=0)doors.push({x:bx+nd+.5,y:by,rot:0,type:big?'porta_ferro':'porta',len:44,T:MAT[outM].T-2});
+  for(const s of splits){ const dbl=s.len>=7&&R()<.2; const dc=ri(1,s.len-(dbl?3:2)); line(s.vert,s.at,s.from,s.len,dbl?[dc,dc+1]:[dc],inM); const t=dbl?'porta_doppia':(R()<.12?'porta_ferro':'porta'); const off=dbl?1:.5; doors.push(Object.assign(s.vert?{x:s.at,y:s.from+dc+off,rot:90}:{x:s.from+dc+off,y:s.at,rot:0},{type:t,len:dbl?92:44,T:MAT[inM].T-2})); }
+  g.walls=[...walls].map(parseSeg);
+  doors.forEach(d=>{ addObj(d.type,d.x,d.y,d.rot,{len:d.len,T:d.T}); occupy(d.x,d.y,d.len>60?1.4:.95); });
   // stanze
   const rooms=rects.map(r=>({...r,area:r.w*r.h})).sort((a,b)=>b.area-a.area);
   rooms.forEach((r,i)=>{ r.type=i===0?'sala':i===1?'cucina':(i===rooms.length-1&&rooms.length>3&&loc)?'dispensa':'camera'; if(!loc&&i===0)r.type='sala'; });
   if(rooms.length===1)rooms[0].type='sala';
-  for(const r of rooms){ const stone=r.type==='cucina'||r.type==='dispensa'; g.floors.push({x:r.x,y:r.y,w:r.w,h:r.h,kind:stone?'stone':'wood',dir:R()<.5?'v':'h'}); }
+  const pav=o.pavimento||'auto'; for(const r of rooms){ let kind=(r.type==='cucina'||r.type==='dispensa')?'stone':'wood'; if(outM==='legno'&&r.type==='dispensa'&&pav==='auto')kind='dirt'; if(pav==='assi')kind='wood'; else if(pav==='pietra')kind='stone'; else if(pav==='terra')kind='dirt'; g.floors.push({x:r.x,y:r.y,w:r.w,h:r.h,kind,dir:R()<.5?'v':'h'}); }
   const inRoom=(r,x,y,m2)=>x>r.x+m2&&x<r.x+r.w-m2&&y>r.y+m2&&y<r.y+r.h-m2;
   const tryPlace=(r,type,rad,extra={},opt={})=>{ for(let i=0;i<80;i++){ let x,y,rot=opt.rot||0; const mg=opt.wall?0:.8;
       if(opt.wall){ const side=opt.side||ri(0,3); const d=opt.d||rad+.3; if(side===0){x=rnd(r.x+rad+.4,r.x+r.w-rad-.4);y=r.y+d;rot=0;} else if(side===1){x=rnd(r.x+rad+.4,r.x+r.w-rad-.4);y=r.y+r.h-d;rot=180;} else if(side===2){y=rnd(r.y+rad+.4,r.y+r.h-rad-.4);x=r.x+d;rot=270;} else {y=rnd(r.y+rad+.4,r.y+r.h-rad-.4);x=r.x+r.w-d;rot=90;} if(opt.noRot)rot=opt.rot||0; }
@@ -118,9 +133,9 @@ function genBuilding(p){
     const nT=r.area>60?3:2; for(let i=0;i<nT;i++){ for(let t=0;t<30;t++){ const side=ri(0,3); let x,y; if(side===0){x=rnd(r.x+1,r.x+r.w-1);y=r.y+.3;} else if(side===1){x=rnd(r.x+1,r.x+r.w-1);y=r.y+r.h-.3;} else if(side===2){y=rnd(r.y+1,r.y+r.h-1);x=r.x+.3;} else {y=rnd(r.y+1,r.y+r.h-1);x=r.x+r.w-.3;}
         if(OBJS.some(q=>q.type==='torcia'&&Math.hypot(q.x-x,q.y-y)<3.2)||OBJS.some(q=>(q.type==='porta')&&Math.hypot(q.x-x,q.y-y)<1.1))continue; addObj('torcia',x,y,0); break; } } }
   // ingresso + esterno
-  addObj('scalini',bx+fd+.5,by+bh+.6,90,{s:1});
-  occupy(bx+fd+.5,by+bh+1.2,1.2);
-  const tx=bx+fd+.5; g.trails.push({pts:[[tx,by+bh+.9],[tx+rnd(-1.5,1.5),by+bh+3],[tx+rnd(-3,3),H-1.5],[tx+rnd(-3,3),H+3]],w:64});
+  addObj('scalini',bx+fd+dw/2,by+bh+.6,90,{s:dw>1?1.9:1,len:44});
+  occupy(bx+fd+dw/2,by+bh+1.2,1.2);
+  const tx=bx+fd+dw/2; g.trails.push({pts:[[tx,by+bh+.9],[tx+rnd(-1.5,1.5),by+bh+3],[tx+rnd(-3,3),H-1.5],[tx+rnd(-3,3),H+3]],w:64});
   const poly=smooth(g.trails[0].pts); for(let i=0;i<poly.length;i+=3)occupy(poly[i][0]/S,poly[i][1]/S,1.6);
   for(let x=bx-.7;x<=bx+bw+.7;x+=1.2)for(let y=by-.7;y<=by+bh+.7;y+=1.2)occupy(x,y,1.1);
   if(o.pozzo){ const s=freeSpot(W,H,1.2,200,2); if(s){ addObj('pozzo',s[0],s[1]); occupy(s[0],s[1],1.2); } }

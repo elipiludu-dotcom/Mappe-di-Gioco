@@ -47,6 +47,7 @@ async function buildMapPdf(big,k,map,plan,o={}){
     // segni di taglio ai 4 angoli dell'area 7x10
     const x0=mx,y0=my,x1=mx+cwq*SQ,y1=my+chq*SQ; const m=4;
     for(const [px,py,dx,dy] of [[x0,y0,-1,-1],[x1,y0,1,-1],[x0,y1,-1,1],[x1,y1,1,1]]){ doc.line(pg,px,py,px+dx*m*2,py,.5,0); doc.line(pg,px,py,px,py+dy*m*2,.5,0); }
+    if(map.showDif)doc.text(pg,'Icona a righe diagonali = terreno difficile (movimento dimezzato)',mx,y1+6,7,.35);
     doc.text(pg,`${String.fromCharCode(65+c)}${r+1}`,mx,my-4,11); doc.text(pg,`${map.name} - foglio ${String.fromCharCode(65+c)}${r+1} di ${String.fromCharCode(64+plan.cols)}${plan.rows}  -  scala 1 quadretto = 1 pollice (25,4 mm)  -  stampare al 100%`,mx+14,my-4,7,.35);
     if(o.prog)o.prog((r*plan.cols+c+1)/(plan.rows*plan.cols)); await tick(); }
   return doc.build(); }

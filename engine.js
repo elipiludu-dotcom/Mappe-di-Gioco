@@ -37,7 +37,7 @@ function texture(w,h,fn){ const cv=newCanvas(w,h); const W=cv.width,H=cv.height;
 // calcola solo dentro le regioni (rettangoli in px logici): il resto resta trasparente
 function textureRects(w,h,rects,fn){ const cv=newCanvas(w,h); const W=cv.width,H=cv.height; const cx=cv.getContext('2d'); const id=cx.createImageData(W,H); const d=id.data;
   for(const r of rects){ const x0=Math.max(0,Math.floor(r.x*K)),y0=Math.max(0,Math.floor(r.y*K)),x1=Math.min(W,Math.ceil((r.x+r.w)*K)),y1=Math.min(H,Math.ceil((r.y+r.h)*K));
-    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){ const p=fn(x/K,y/K,r); const i=(y*W+x)*4; d[i]=p[0]; d[i+1]=p[1]; d[i+2]=p[2]; d[i+3]=255; } }
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){ const p=fn(x/K,y/K,r); const i=(y*W+x)*4; d[i]=p[0]; d[i+1]=p[1]; d[i+2]=p[2]; d[i+3]=p.length>3?p[3]:255; } }
   cx.putImageData(id,0,0); return cv; }
 // texture con rilievo; luce da in alto a sinistra. rects opzionale
 function bake(w,h,hfn,cfn,k=2.2,rects=null){
@@ -121,7 +121,8 @@ function drawGrass(c,W,H,o={}){
 function drawFloors(c,W,H,floors){
   if(!floors.length)return;
   const px=floors.map(f=>({x:f.x*S,y:f.y*S,w:f.w*S,h:f.h*S,kind:f.kind,dir:f.dir||'v'}));
-  const wood=px.filter(f=>f.kind==='wood'), stone=px.filter(f=>f.kind!=='wood');
+  const wood=px.filter(f=>f.kind==='wood'), dirt=px.filter(f=>f.kind==='dirt'), stone=px.filter(f=>f.kind!=='wood'&&f.kind!=='dirt');
+  if(dirt.length){ const t=textureRects(W,H,dirt,(x,y)=>{ let L=26+fbm(x*.012,y*.012,4,61)*16+fbm(x*.09,y*.09,3,62)*9+(vnoise(x*.9,y*.9)-.5)*8; if(vnoise(x*.35,y*.35,63)>.84)L+=13; if(fbm(x*.03,y*.03,3,64)>.66)L-=6; return hsl2rgb(28+(fbm(x*.03,y*.03,2)-.5)*10,30,L); }); c.drawImage(t,0,0,W,H); }
   if(wood.length){ const t=textureRects(W,H,wood,(x,y,r)=> r.dir==='h'?woodPixel(y,x,26,26,31,1,48):woodPixel(x,y,26,26,31,1,48)); c.drawImage(t,0,0,W,H); }
   if(stone.length){ const t=bake(W,H,(x,y)=>flagH(x,y,36),(x,y)=>flagC(x,y,36,32,40,8,false),3,stone); c.drawImage(t,0,0,W,H); }
   for(const f of px){ c.save(); c.beginPath(); c.rect(f.x,f.y,f.w,f.h); c.clip();
