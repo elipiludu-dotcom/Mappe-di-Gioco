@@ -121,7 +121,8 @@ function drawGrass(c,W,H,o={}){
 function drawFloors(c,W,H,floors){
   if(!floors.length)return;
   const px=floors.map(f=>({x:f.x*S,y:f.y*S,w:f.w*S,h:f.h*S,kind:f.kind,dir:f.dir||'v'}));
-  const wood=px.filter(f=>f.kind==='wood'), dirt=px.filter(f=>f.kind==='dirt'), stone=px.filter(f=>f.kind!=='wood'&&f.kind!=='dirt');
+  const wood=px.filter(f=>f.kind==='wood'), dirt=px.filter(f=>f.kind==='dirt'), cave=px.filter(f=>f.kind==='cave'), stone=px.filter(f=>f.kind!=='wood'&&f.kind!=='dirt'&&f.kind!=='cave');
+  if(cave.length){ const t=textureRects(W,H,cave,(x,y)=>{ let L=24+fbm(x*.011,y*.011,4,71)*14+fbm(x*.08,y*.08,3,72)*8+(vnoise(x*.9,y*.9)-.5)*8; if(vnoise(x*.3,y*.3,73)>.86)L+=10; if(fbm(x*.025,y*.025,3,74)>.62)L-=6; return hsl2rgb(32+(fbm(x*.03,y*.03,2)-.5)*12,14,L); }); c.drawImage(t,0,0,W,H); }
   if(dirt.length){ const t=textureRects(W,H,dirt,(x,y)=>{ let L=26+fbm(x*.012,y*.012,4,61)*16+fbm(x*.09,y*.09,3,62)*9+(vnoise(x*.9,y*.9)-.5)*8; if(vnoise(x*.35,y*.35,63)>.84)L+=13; if(fbm(x*.03,y*.03,3,64)>.66)L-=6; return hsl2rgb(28+(fbm(x*.03,y*.03,2)-.5)*10,30,L); }); c.drawImage(t,0,0,W,H); }
   if(wood.length){ const t=textureRects(W,H,wood,(x,y,r)=> r.dir==='h'?woodPixel(y,x,26,26,31,1,48):woodPixel(x,y,26,26,31,1,48)); c.drawImage(t,0,0,W,H); }
   if(stone.length){ const t=bake(W,H,(x,y)=>flagH(x,y,36),(x,y)=>flagC(x,y,36,32,40,8,false),3,stone); c.drawImage(t,0,0,W,H); }

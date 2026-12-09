@@ -30,7 +30,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column}
 input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=number],select{background:var(--bg3);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit}
 .sw{position:relative;width:38px;height:22px;flex:none}.sw input{display:none}.sw span{position:absolute;inset:0;background:var(--bg3);border:1px solid var(--line);border-radius:99px;cursor:pointer;transition:.15s}.sw span:after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--mut);transition:.15s}.sw input:checked+span{background:var(--gold);border-color:var(--gold)}.sw input:checked+span:after{left:18px;background:#241a08}
 .prev{background:#0d0a07;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;min-height:260px;position:relative}.prev canvas{max-width:100%;height:auto;border-radius:6px}
-.soon{border:1px dashed var(--gold);border-radius:12px;padding:12px 14px;margin-top:14px;color:var(--mut);background:rgba(201,162,74,.06)}.soon b{color:var(--gold2)}.soon textarea{width:100%;margin-top:8px;background:var(--bg3);border:1px solid var(--line);border-radius:8px;color:var(--mut);padding:8px;font:inherit;resize:none}
+.soon b{color:var(--gold2)}.soon textarea{width:100%;margin-top:8px;background:var(--bg3);border:1px solid var(--line);border-radius:8px;color:var(--mut);padding:8px;font:inherit;resize:none}
 /* editor */
 .tools{width:64px;background:var(--bg2);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;padding:10px 6px;flex:none}.tools button{background:var(--bg3);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 2px;cursor:pointer;font:inherit;font-size:11.5px}.tools button.on{background:var(--gold);color:#241a08;border-color:var(--gold)}.tools button span{display:block;font-size:20px;line-height:1.1}
 .edmain{flex:1;min-width:0;display:flex;flex-direction:column}.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -49,7 +49,7 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 
 <section class="view" id="v-new"><div class="top"><h2>Nuova mappa</h2></div>
 <div class="two"><div>
-<div class="card"><h3>Tipo di luogo</h3><div class="seg" id="kindSeg"><button data-k="outdoor" class="on">Spazio aperto</button><button data-k="building">Edificio</button></div>
+<div class="card"><h3>Tipo di luogo</h3><div class="seg" id="kindSeg"><button data-k="outdoor" class="on">Spazio aperto</button><button data-k="building">Interno / dungeon</button></div>
 <div class="chips" id="presets" style="margin-top:12px"></div></div>
 <div class="card"><h3>Dimensioni <span class="hint">(1 quadretto = 1 pollice)</span></h3>
 <div class="row"><label>Larghezza</label><input type="range" id="sw" min="14" max="42" value="30"><span class="v" id="swv"></span></div>
@@ -60,7 +60,7 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 <div class="top" style="margin-bottom:10px"><input type="text" id="nmName" placeholder="Nome mappa" style="flex:1;min-width:160px">
 <button class="btn pri" id="bGen">Genera</button><button class="btn" id="bVar">Un'altra variante</button><button class="btn" id="bKeep">Mantieni il fiume, cambia il resto</button><button class="btn pri" id="bOpen" disabled>Apri nell'editor</button><button class="btn" id="bSaveNew" disabled>Salva senza aprire</button></div>
 <div class="prev" id="prev"><div class="hint" style="padding:90px 0">Scegli un luogo e premi «Genera».</div></div>
-<div class="soon"><b>In arrivo ✦</b> Descrivi la scena a parole e l'IA la costruisce per te. Per ora scegli dai menu qui accanto.<textarea rows="2" disabled placeholder="es. «una locanda di montagna con il fuoco acceso e una cantina»"></textarea></div>
+
 </div></div></section>
 
 <section class="view" id="v-editor">
@@ -68,7 +68,7 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 <button id="bUndo"><span>↶</span>Annulla</button><button id="bRedo"><span>↷</span>Ripeti</button></div>
 <div class="edmain"><div class="bar"><input type="text" id="edName" style="width:190px"><div class="seg" id="edLight"><button data-l="day">☀</button><button data-l="night">☾</button><button data-l="torch">🔥</button></div>
 <span class="hint">Zoom</span><input type="range" id="zoom" min="30" max="150" value="70" style="width:110px"><label class="hint"><input type="checkbox" id="snap" checked> Aggancia</label><label class="hint"><input type="checkbox" id="difChk"> Icone terreno difficile</label>
-<select id="wallMat" style="display:none"><option value="pietra">Muro: pietra</option><option value="pietra_sottile">pietra sottile</option><option value="pietra_spessa">pietra spessa</option><option value="mattoni">mattoni</option><option value="legno">legno</option><option value="palizzata">palizzata</option><option value="secco">muretto a secco</option><option value="siepe">siepe</option><option value="grotta">roccia di grotta</option></select><select id="paintKind" style="display:none"><option value="mud">Fango</option><option value="tall">Erba alta</option><option value="rubble">Ghiaia e macerie</option><option value="dirt">Terra battuta</option><option value="dry">Erba secca</option><option value="sand">Sabbia</option><option value="snow">Neve</option><option value="leaves">Foglie</option><option value="rimuovi">✕ Rimuovi macchie</option></select>
+<select id="wallMat" style="display:none"><option value="pietra">Muro: pietra</option><option value="pietra_sottile">pietra sottile</option><option value="pietra_spessa">pietra spessa</option><option value="mattoni">mattoni</option><option value="legno">legno</option><option value="palizzata">palizzata</option><option value="secco">muretto a secco</option><option value="siepe">siepe</option><option value="grotta">roccia di grotta</option></select><select id="paintKind" style="display:none"><option value="mud">Fango</option><option value="tall">Erba alta</option><option value="rubble">Ghiaia e macerie</option><option value="dirt">Terra battuta</option><option value="dry">Erba secca</option><option value="sand">Sabbia</option><option value="snow">Neve</option><option value="leaves">Foglie</option><option value="swamp">Palude</option><option value="field">Campo arato</option><option value="rimuovi">✕ Rimuovi macchie</option></select>
 <span style="flex:1"></span><button class="btn" id="bSave">Salva</button><button class="btn pri" id="bPrint">Stampa…</button></div>
 <div class="stage" id="stage"><div class="wrap"><canvas id="cv"></canvas><canvas id="ov"></canvas></div></div></div>
 <div class="side"><h3>Oggetto selezionato</h3><div id="props" class="hint">Clicca un oggetto sulla mappa.</div>
@@ -98,5 +98,5 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 <button class="btn" id="bExp">Esporta tutte le mappe</button> <label class="btn" style="display:inline-block">Importa da file<input type="file" id="bImp" accept=".json" multiple style="display:none"></label><p class="hint" id="spaceInfo"></p></div></section>
 </main>
 <div id="busy"><div class="bx"><div class="spin"></div><div class="serif" id="busyMsg" style="font-size:18px"></div><div class="bar2"><i id="busyBar"></i></div><div class="hint" style="margin-top:10px" id="busyNote">Sto lavorando: se la barra si ferma un attimo è normale, non si è bloccato nulla.</div><div class="hint" id="busyTime"></div></div></div>
-<script src="engine.js"></script><script src="art.js"></script><script src="terrain.js"></script><script src="objs.js"></script><script src="render.js"></script><script src="gen.js"></script><script src="pdf.js"></script><script src="app.js"></script>
+<script src="engine.js"></script><script src="art.js"></script><script src="terrain.js"></script><script src="objs.js"></script><script src="art2.js"></script><script src="render.js"></script><script src="gen.js"></script><script src="gen2.js"></script><script src="pdf.js"></script><script src="app.js"></script>
 </body></html>

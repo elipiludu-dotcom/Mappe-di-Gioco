@@ -32,7 +32,8 @@ function renderArchive(){
 
 /* ---------- nuova mappa ---------- */
 const nm={kind:'outdoor',preset:'radura',w:30,h:22,light:'day',opts:{},seed:1,map:null,inited:false};
-const TOG_OUT=[['fiume','Fiume'],['ponte','Ponte sul fiume'],['lago','Lago'],['sentiero','Sentiero'],['strada','Strada larga'],['rovine','Rovine'],['falo','Falò e tronchi'],['casse','Casse e botti al falò'],['pozzo','Pozzo'],['carro','Carro rovesciato'],['massi','Rocce'],['erbaalta','Chiazze di erba alta'],['ghiaia','Pietrisco e macerie'],['sabbia','Sabbia sulla riva del lago'],['fiori','Cespugli con fiori'],['autunno','Foglie autunnali'],['segnaDif','Icone sul terreno difficile']];
+const TOG_OUT=[['fiume','Fiume'],['ponte','Ponte sul fiume'],['lago','Lago'],['sentiero','Sentiero'],['strada','Strada larga'],['rovine','Rovine'],['falo','Falò e tronchi'],['casse','Casse e botti al falò'],['pozzo','Pozzo'],['carro','Carro rovesciato'],['massi','Rocce'],['erbaalta','Chiazze di erba alta'],['ghiaia','Pietrisco e macerie'],['sabbia','Sabbia sulla riva del lago'],['fiori','Cespugli con fiori'],['autunno','Foglie autunnali'],['tende','Tende e panche attorno al falò'],['palude','Palude'],['cimitero','Cimitero recintato'],['campi','Campi coltivati'],['fieno','Balle di fieno'],['segnaDif','Icone sul terreno difficile']];
+const TOG_TIPO={dungeon:[],cripta:[],grotta:[['falo','Falò'],['segnaDif','Icone sul terreno difficile']]};
 const TOG_BLD=[['pozzo','Pozzo'],['falo','Falò fuori'],['carro','Carro rovesciato'],['fiori','Cespugli con fiori'],['autunno','Foglie autunnali']];
 function initNew(){ nm.inited=true; seg($('#kindSeg'),b=>{ nm.kind=b.dataset.k; nm.preset=nm.kind==='building'?'locanda':'radura'; nm.w=nm.kind==='building'?30:30; nm.h=22; nm.map=null; applyPreset(); drawForm(); });
   seg($('#lightSeg'),b=>{ nm.light=b.dataset.l; if(nm.map){ nm.map.light=nm.light; showPreview(); } });
@@ -46,16 +47,15 @@ function applyPreset(){ if(nm.kind==='outdoor'){ nm.opts=Object.assign({ponte:tr
 function drawForm(){
   const P=$('#presets'); P.innerHTML=''; const list=nm.kind==='outdoor'?PRESETS.outdoor:PRESETS.building;
   for(const k in list){ const b=document.createElement('button'); b.className='chip'+(nm.preset===k?' on':''); b.textContent=list[k].n; b.onclick=()=>{ nm.preset=k; applyPreset(); drawForm(); }; P.appendChild(b); }
-  if(nm.kind==='building')for(const n of ['Torre','Cripta','Dungeon']){ const b=document.createElement('button'); b.className='chip dis'; b.innerHTML=n+'<small>in arrivo</small>'; P.appendChild(b); }
   $('#sw').value=nm.w; $('#sh').value=nm.h; $('#swv').textContent=nm.w+' quadretti'; $('#shv').textContent=nm.h+' quadretti'; setSeg($('#kindSeg'),'k',nm.kind); setSeg($('#lightSeg'),'l',nm.light);
-  const T=$('#toggles'); T.innerHTML=''; const tg=nm.kind==='outdoor'?TOG_OUT:TOG_BLD;
+  const T=$('#toggles'); T.innerHTML=''; const tipo=nm.kind==='building'?(PRESETS.building[nm.preset]||{}).tipo:null; const tg=nm.kind==='outdoor'?TOG_OUT:(TOG_TIPO[tipo]||TOG_BLD); const sotto=tipo==='dungeon'||tipo==='cripta'||tipo==='grotta';
   const slider=(lab,key,min,max,step,def,fmt)=>{ const r=document.createElement('div'); r.className='row'; r.innerHTML=`<label>${lab}</label><input type="range" min="${min}" max="${max}" step="${step}"><span class="v"></span>`; const i=r.querySelector('input'),v=r.querySelector('.v'); i.value=nm.opts[key]??def; v.textContent=fmt(+i.value); i.oninput=()=>{ nm.opts[key]=+i.value; v.textContent=fmt(+i.value); }; T.appendChild(r); };
   const sel=(lab,key,opts,def)=>{ const r=document.createElement('div'); r.className='row'; r.innerHTML=`<label>${lab}</label><select style="flex:1.4"></select>`; const s=r.querySelector('select'); for(const [v,l] of opts){ const op=document.createElement('option'); op.value=v; op.textContent=l; s.appendChild(op); } s.value=nm.opts[key]||def; s.onchange=()=>{ nm.opts[key]=s.value; }; T.appendChild(r); };
-  if(nm.kind==='outdoor')sel('Terreno di base','erba',[['verde','Erba verde'],['rigogliosa','Erba rigogliosa'],['secca','Erba secca / steppa'],['autunno','Autunno'],['terra','Terra battuta'],['sabbia','Sabbia'],['neve','Neve']],'verde');
-  if(nm.kind==='building'){ sel('Muri','muri',[['pietra','Pietra'],['pietra_sottile','Pietra sottile'],['pietra_spessa','Pietra spessa (castello)'],['mattoni','Mattoni'],['legno','Legno']],'pietra'); sel('Pavimento','pavimento',[['auto','Automatico'],['assi','Assi di legno'],['pietra','Lastre di pietra'],['terra','Terra battuta']],'auto'); }
-  if(nm.kind==='building')slider('Numero di stanze','stanze',2,7,1,4,v=>v);
+  if(nm.kind==='outdoor')sel('Terreno di base','erba',[['verde','Erba verde'],['rigogliosa','Erba rigogliosa'],['secca','Erba secca / steppa'],['autunno','Autunno'],['terra','Terra battuta'],['sabbia','Sabbia'],['neve','Neve'],['roccia','Roccia scura']],'verde');
+  if(nm.kind==='building'&&tipo!=='grotta'){ sel('Muri','muri',[['pietra','Pietra'],['pietra_sottile','Pietra sottile'],['pietra_spessa','Pietra spessa (castello)'],['mattoni','Mattoni'],['legno','Legno']],'pietra'); sel('Pavimento','pavimento',[['auto','Automatico'],['assi','Assi di legno'],['pietra','Lastre di pietra'],['terra','Terra battuta']],'auto'); }
+  if(nm.kind==='building'&&tipo!=='grotta'&&tipo!=='capanna'&&tipo!=='stalla'&&tipo!=='cappella')slider(sotto?'Numero di sale':'Numero di stanze','stanze',2,sotto?10:7,1,4,v=>v);
   if(nm.kind==='outdoor')slider('Zone fangose','fango',0,1,.05,.2,v=>v<.05?'nessuna':v<.35?'poche':v<.7?'diverse':'molte');
-  slider('Quantità di alberi','alberi',0,1,.05,.5,v=>v<.12?'nessuno':v<.4?'pochi':v<.75?'medi':'molti');
+  if(!sotto)slider('Quantità di alberi','alberi',0,1,.05,.5,v=>v<.12?'nessuno':v<.4?'pochi':v<.75?'medi':'molti');
   for(const [k,l] of tg){ const r=document.createElement('div'); r.className='row'; r.innerHTML=`<label>${l}</label><label class="sw"><input type="checkbox"><span></span></label>`; const i=r.querySelector('input'); i.checked=!!nm.opts[k]; i.onchange=()=>{ nm.opts[k]=i.checked; }; T.appendChild(r); }
   $('#bKeep').style.display=nm.kind==='outdoor'?'':'none';
   $('#nmName').placeholder=(list[nm.preset]||{}).n||'Mappa'; }
@@ -63,7 +63,7 @@ async function doGen(keep){
   const list=nm.kind==='outdoor'?PRESETS.outdoor:PRESETS.building; const name=$('#nmName').value||(list[nm.preset].n);
   const keepW=keep&&nm.map?nm.map.ground.water:null;
   const m=generate({kind:nm.kind,preset:nm.preset,w:nm.w,h:nm.h,seed:nm.seed,opts:Object.assign({},nm.opts,{preset:nm.preset}),light:nm.light,name},keepW); m.light=nm.light; m.name=name; nm.map=m; await showPreview(); $('#bOpen').disabled=false; $('#bSaveNew').disabled=false; }
-async function showPreview(){ const m=nm.map; await busy('Disegno la mappa…',async p=>{ const cv=await renderMap(m,1,{prog:p,light:m.light}); const pv=$('#prev'); pv.innerHTML=''; pv.appendChild(cv); cv.style.width='100%'; cv.style.height='auto'; }); }
+async function showPreview(){ const m=nm.map; await busy('Disegno la mappa…',async p=>{ const cv=await renderMap(m,qualK(m),{prog:p,light:m.light}); const pv=$('#prev'); pv.innerHTML=''; pv.appendChild(cv); cv.style.width='100%'; cv.style.height='auto'; }); }
 
 /* ---------- salvataggio ---------- */
 function saveMap(map,thumbCv){ const all=LSget(); map.saved=Date.now(); all[map.id]=map; try{ LSset(all); }catch(e){ alert('Spazio pieno nel browser: elimina qualche mappa vecchia.'); return false; }
@@ -73,28 +73,29 @@ function saveMap(map,thumbCv){ const all=LSget(); map.saved=Date.now(); all[map.
 
 /* ---------- editor ---------- */
 let ed=null; const SNAP=.5;
+const qualK=m=>Math.max(1,Math.min(2,Math.sqrt(9e6/(m.w*m.h*S*S))));
 async function openEditor(map){
-  ed={map:JSON.parse(JSON.stringify(map)),zoom:.7,sel:null,tool:'sel',undo:[],redo:[],drag:null,dirty:false};
+  ed={map:JSON.parse(JSON.stringify(map)),k:qualK(map),zoom:.7,sel:null,tool:'sel',undo:[],redo:[],drag:null,dirty:false};
   show('editor'); $$('nav button').forEach(b=>b.classList.remove('on'));
   $('#edName').value=ed.map.name; setSeg($('#edLight'),'l',ed.map.light); setSeg($('.tools'),'t','sel'); $$('.tools [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==='sel'));
-  await busy('Preparo l\'editor…',async p=>{ K=1; initTextures(); ed.under=await renderUnder(ed.map,1,p); });
-  const W=ed.map.w*S,H=ed.map.h*S; for(const id of ['cv','ov']){ $('#'+id).width=W; $('#'+id).height=H; } ed.comp=document.createElement('canvas'); ed.comp.width=W; ed.comp.height=H;
-  $('#zoom').value=Math.round(Math.min(1.1,Math.max(.35,(window.innerWidth-560)/W))*100); ed.zoom=$('#zoom').value/100; applyZoom();
+  await busy('Preparo l\'editor…',async p=>{ K=ed.k; initTextures(); ed.under=await renderUnder(ed.map,ed.k,p); });
+  const W=Math.ceil(ed.map.w*S*ed.k),H=Math.ceil(ed.map.h*S*ed.k); const W0=ed.map.w*S; for(const id of ['cv','ov']){ $('#'+id).width=W; $('#'+id).height=H; } ed.comp=document.createElement('canvas'); ed.comp.width=W; ed.comp.height=H;
+  $('#zoom').value=Math.round(Math.min(1.1,Math.max(.35,(window.innerWidth-560)/W0))*100); ed.zoom=$('#zoom').value/100; applyZoom();
   $('#difChk').checked=!!ed.map.showDif; toolUI(); edWalls(); edPaint(); buildLib(); edProps(); }
 function applyZoom(){ for(const id of ['cv','ov']){ $('#'+id).style.width=ed.map.w*S*ed.zoom+'px'; $('#'+id).style.height=ed.map.h*S*ed.zoom+'px'; } }
-function edWalls(){ const W=ed.map.w*S,H=ed.map.h*S; const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const c=cv.getContext('2d'); c.drawImage(ed.under,0,0); K=1; GL.shadows=true; initTextures(); drawWallsOn(c,ed.map); ed.base=cv; }
+function edWalls(){ const W=ed.map.w*S,H=ed.map.h*S; K=ed.k; GL.shadows=true; initTextures(); const cv=newCanvas(W,H); const c=ctxOf(cv); c.drawImage(ed.under,0,0,W,H); drawWallsOn(c,ed.map); ed.base=cv; }
 let paintQ=false;
 function edPaint(){ if(paintQ)return; paintQ=true; requestAnimationFrame(()=>{ paintQ=false; if(!ed)return;
-  K=1; GL.shadows=true; initTextures(); const c=ed.comp.getContext('2d'); c.clearRect(0,0,ed.comp.width,ed.comp.height); c.drawImage(ed.base,0,0); drawObjects(c,ed.map,1); if(ed.map.showDif)drawDifficult(c,ed.map,ed.under); lightPass(c,ed.map,ed.map.light);
+  K=ed.k; GL.shadows=true; initTextures(); const c=ed.comp.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,ed.comp.width,ed.comp.height); c.drawImage(ed.base,0,0); c.save(); c.scale(K,K); drawObjects(c,ed.map,K); if(ed.map.showDif)drawDifficult(c,ed.map,ed.under); lightPass(c,ed.map,ed.map.light); c.restore();
   $('#cv').getContext('2d').drawImage(ed.comp,0,0); drawOv(); }); }
-function drawOv(extra){ const o=$('#ov').getContext('2d'); o.clearRect(0,0,$('#ov').width,$('#ov').height);
+function drawOv(extra){ const o=$('#ov').getContext('2d'); o.setTransform(1,0,0,1,0,0); o.clearRect(0,0,$('#ov').width,$('#ov').height); o.setTransform(ed.k,0,0,ed.k,0,0);
   if(ed.tool==='muri'||ed.tool==='gomma'){ o.strokeStyle='rgba(255,230,150,.16)'; o.lineWidth=1; o.beginPath(); for(let x=0;x<=ed.map.w;x++){o.moveTo(x*S,0);o.lineTo(x*S,ed.map.h*S);} for(let y=0;y<=ed.map.h;y++){o.moveTo(0,y*S);o.lineTo(ed.map.w*S,y*S);} o.stroke(); }
   const s=ed.sel&&ed.map.objects.find(q=>q.id===ed.sel); if(s){ const [ex,ey]=OBJ[s.type].ext(s); o.save(); o.translate(s.x*S,s.y*S); o.rotate((s.rot||0)*Math.PI/180); o.scale(s.s||1,s.s||1); o.strokeStyle='#ffd45a'; o.lineWidth=2/ed.zoom/(s.s||1); o.setLineDash([8,5]); o.strokeRect(-ex,-ey,ex*2,ey*2); o.restore(); }
   if(extra)extra(o); }
 function snapshot(){ return JSON.stringify({o:ed.map.objects,w:ed.map.ground.walls,p:ed.map.ground.patches||[]}); }
 function pushUndo(){ ed.undo.push(snapshot()); if(ed.undo.length>60)ed.undo.shift(); ed.redo=[]; ed.dirty=true; }
 async function restore(s){ const d=JSON.parse(s); const pc=JSON.stringify(ed.map.ground.patches||[])!==JSON.stringify(d.p||[]); ed.map.objects=d.o; ed.map.ground.walls=d.w; ed.map.ground.patches=d.p||[]; if(!ed.map.objects.some(q=>q.id===ed.sel))ed.sel=null; if(pc)await rebuildUnder(); else edWalls(); edPaint(); edProps(); }
-async function rebuildUnder(){ await busy('Aggiorno il terreno…',async p=>{ K=1; initTextures(); ed.under=await renderUnder(ed.map,1,p); }); edWalls(); edPaint(); }
+async function rebuildUnder(){ await busy('Aggiorno il terreno…',async p=>{ K=ed.k; initTextures(); ed.under=await renderUnder(ed.map,ed.k,p); }); edWalls(); edPaint(); }
 function undo(){ if(!ed||!ed.undo.length)return; ed.redo.push(snapshot()); restore(ed.undo.pop()); } function redo(){ if(!ed||!ed.redo.length)return; ed.undo.push(snapshot()); restore(ed.redo.pop()); }
 $('#bUndo').onclick=undo; $('#bRedo').onclick=redo;
 function ptr(e){ const r=$('#ov').getBoundingClientRect(); return [(e.clientX-r.left)/r.width*ed.map.w,(e.clientY-r.top)/r.height*ed.map.h]; }

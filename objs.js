@@ -36,7 +36,7 @@ const OBJ={
   tesoro:{n:'Mucchio di monete',cat:'Locanda',z:2,ext:()=>[44,40],draw:c=>goldPile(c,0,0,34),sh:[6,.5,2,3]},
   libro:{n:'Libro',cat:'Locanda',z:3,ext:()=>[22,16],draw:c=>openBook(c,0,0,12,16,0),sh:[3,.5,1.5,2.5]},
   candela:{n:'Candela',cat:'Locanda',z:3,light:{r:2.6,a:.55,col:'255,170,70'},ext:()=>[10,10],draw:c=>candle(c,0,0),sh:[3,.5,1.5,2.5]},
-  torcia:{n:'Torcia',cat:'Locanda',z:5,light:{r:5.2,a:.95,col:'255,165,70'},ext:()=>[16,16],draw:c=>drawFlame(c,0,0,5),sh:null},
+  torcia:{n:'Torcia',cat:'Locanda',z:5,light:{r:5.2,a:.95,col:'255,165,70'},ext:()=>[16,16],draw:c=>{ c.fillStyle='#2a2622'; c.beginPath(); c.arc(0,0,8.5,0,TAU); c.fill(); c.strokeStyle=INK; c.lineWidth=1.8; c.stroke(); c.strokeStyle='#8a8478'; c.lineWidth=1; c.beginPath(); c.arc(0,0,6.6,.6,2.4); c.stroke(); drawFlame(c,0,0,6.5); },sh:null},
   albero:{n:'Albero',cat:'Natura',z:4,ext:o=>[(o.r||56)+10,(o.r||56)+10],draw:(c,o)=>tree(c,0,0,o.r||56,TREE_PAL[o.pal||'verde']),sh:null,under:(c,o)=>treeShadow(c,0,0,o.r||56)},
   cespuglio:{n:'Cespuglio',cat:'Natura',z:3,ext:o=>[(o.r||26)+8,(o.r||26)+8],draw:(c,o)=>{tree(c,0,0,o.r||26,TREE_PAL.cespuglio); if(o.fiori){for(let i=0;i<7;i++){const a=rnd(0,TAU),d=rnd(0,(o.r||26)*.55);flower(c,Math.cos(a)*d,Math.sin(a)*d,rnd(3.2,5.2));}}},sh:null,under:(c,o)=>treeShadow(c,0,0,(o.r||26)*.9)},
   roccia:{n:'Roccia',cat:'Natura',z:2,ext:o=>[(o.r||18)+8,(o.r||18)+8],draw:(c,o)=>rock(c,0,0,o.r||18,{moss:o.moss,noShadow:true}),sh:[10,.6,4,6]},

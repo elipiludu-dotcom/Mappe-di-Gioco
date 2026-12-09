@@ -133,7 +133,7 @@ function genBuilding(p){
     const nT=r.area>60?3:2; for(let i=0;i<nT;i++){ for(let t=0;t<30;t++){ const side=ri(0,3); let x,y; if(side===0){x=rnd(r.x+1,r.x+r.w-1);y=r.y+.3;} else if(side===1){x=rnd(r.x+1,r.x+r.w-1);y=r.y+r.h-.3;} else if(side===2){y=rnd(r.y+1,r.y+r.h-1);x=r.x+.3;} else {y=rnd(r.y+1,r.y+r.h-1);x=r.x+r.w-.3;}
         if(OBJS.some(q=>q.type==='torcia'&&Math.hypot(q.x-x,q.y-y)<3.2)||OBJS.some(q=>(q.type==='porta')&&Math.hypot(q.x-x,q.y-y)<1.1))continue; addObj('torcia',x,y,0); break; } } }
   // ingresso + esterno
-  addObj('scalini',bx+fd+dw/2,by+bh+.6,90,{s:dw>1?1.9:1,len:44});
+  addObj('scalini',bx+fd+dw/2,by+bh+(dw>1?1.35:1.0),90,{s:dw>1?1.9:1,len:44});
   occupy(bx+fd+dw/2,by+bh+1.2,1.2);
   const tx=bx+fd+dw/2; g.trails.push({pts:[[tx,by+bh+.9],[tx+rnd(-1.5,1.5),by+bh+3],[tx+rnd(-3,3),H-1.5],[tx+rnd(-3,3),H+3]],w:64});
   const poly=smooth(g.trails[0].pts); for(let i=0;i<poly.length;i+=3)occupy(poly[i][0]/S,poly[i][1]/S,1.6);
