@@ -4,7 +4,8 @@ const PRESETS={
     foresta:{n:'Foresta fitta',o:{sentiero:true,alberi:1,cespugli:true,fiori:false,massi:true,erba:'rigogliosa',fango:.4,erbaalta:true}},
     rovine:{n:'Rovine',o:{sentiero:true,alberi:.45,rovine:true,massi:true,cespugli:true,erba:'verde',fango:.15,ghiaia:true}},
     strada:{n:'Strada',o:{strada:true,alberi:.4,cespugli:true,carro:true,massi:true,erba:'secca',fango:.5}},
-    riva:{n:'Riva del lago',o:{lago:true,sentiero:true,alberi:.45,cespugli:true,fiori:true,massi:true,erba:'verde',fango:.4,sabbia:true}},
+    vulcano:{n:'Vulcano e lava',o:{fiume:true,ponte:true,sentiero:true,alberi:.12,massi:true,erba:'vulcano',fango:.25}},
+  riva:{n:'Riva del lago',o:{lago:true,sentiero:true,alberi:.45,cespugli:true,fiori:true,massi:true,erba:'verde',fango:.4,sabbia:true}},
     accampamento:{n:'Accampamento',o:{falo:true,carro:true,sentiero:true,alberi:.5,cespugli:true,casse:true,erba:'verde',fango:.1}}},
   building:{locanda:{n:'Locanda',stanze:5},casa:{n:'Casa',stanze:3,muri:'mattoni'}}
 };

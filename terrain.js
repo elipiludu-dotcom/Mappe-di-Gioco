@@ -58,17 +58,22 @@ function drawBase(c,W,H,kind){
   if(G[kind]){ drawGrass(c,W,H,G[kind]); return; }
   const f={ terra:(x,y)=>{ let L=28+fbm(x*.01,y*.01,4,5)*16+fbm(x*.08,y*.08,3,6)*9+(vnoise(x*.9,y*.9)-.5)*9; if(vnoise(x*.35,y*.35,7)>.85)L+=13; if(fbm(x*.03,y*.03,3,8)>.64)L-=6; return hsl2rgb(28+(fbm(x*.03,y*.03,2)-.5)*10,30,L); },
     sabbia:(x,y)=>{ const rip=Math.sin((x*.05+fbm(x*.01,y*.01,3,9)*9)+y*.015)*3; const L=62+fbm(x*.01,y*.01,3,10)*10+rip+(vnoise(x*.9,y*.9)-.5)*7; return hsl2rgb(42+(fbm(x*.02,y*.02,2)-.5)*8,42,L); },
+    vulcano:(x,y)=>{ const n=fbm(x*.012,y*.012,4,61),m=fbm(x*.06,y*.06,4,62); let L=11+n*8+(m-.5)*7+(vnoise(x*.9,y*.9)-.5)*5; const a=Math.abs(fbm(x*.02,y*.02,4,63)-.5); let col=hsl2rgb(10+n*8,6,Math.max(4,L)); if(a<.012&&fbm(x*.008,y*.008,3,65)>.5){ const q=1-a/.012; col=[col[0]+(220-col[0])*q*.75,col[1]+(80-col[1])*q*.75,col[2]+(10-col[2])*q*.6]; } if(vnoise(x*.5,y*.5,64)>.93){ col=[col[0]+26,col[1]+22,col[2]+20]; } return col; },
     nero:(x,y)=>hsl2rgb(30,6,7+vnoise(x*.03,y*.03,9)*3),
     grigio:(x,y)=>hsl2rgb(30,5,24+vnoise(x*.03,y*.03,9)*4+(vnoise(x*.6,y*.6)-.5)*2),
     bianco:(x,y)=>[245,243,236],
     roccia:(x,y)=>{ const n=fbm(x*.012,y*.012,4,13); let L=17+n*13+fbm(x*.07,y*.07,3,14)*7+(vnoise(x*.8,y*.8)-.5)*6; const w=Math.abs(fbm(x*.02,y*.02,3,15)-.5); if(w<.018)L-=9; return hsl2rgb(30+n*14,9,L); },
-    neve:(x,y)=>{ const n=fbm(x*.015,y*.015,4,11); let L=84+n*9+(vnoise(x*.8,y*.8)-.5)*4; if(vnoise(x*.5,y*.5,12)>.92)L+=6; return hsl2rgb(210-n*10,16+(1-n)*14,Math.min(97,L)); } }[kind]||((x,y)=>[60,90,40]);
+    neve:(x,y)=>{ const n=fbm(x*.015,y*.015,4,11),m=fbm(x*.05,y*.05,4,21); let L=74+n*14+(m-.5)*12+(vnoise(x*.8,y*.8)-.5)*5; let h=212-n*6,s=26+(1-n)*14;
+      const d=fbm(x*.02,y*.02,5,17); if(d>.64){ const k=Math.min(1,(d-.64)*9); if(vnoise(x*.12,y*.12,18)>.38-k*.3){ const dl=30+fbm(x*.09,y*.09,3,19)*12+(vnoise(x*1.1,y*1.1)-.5)*8; const q=Math.min(1,k*1.6); const a=hsl2rgb(h,s,Math.min(98,L)),b=hsl2rgb(28,22,dl); return [a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q,a[2]+(b[2]-a[2])*q]; } }
+      const sp=vnoise(x*.9,y*.9,20); if(sp>.9)L=Math.min(98,L+14); return hsl2rgb(h,s,Math.min(98,L)); } }[kind]||((x,y)=>[60,90,40]);
   c.drawImage(texture(W,H,f),0,0,W,H);
   if(kind==='terra'||kind==='sabbia'){ c.lineCap='round'; for(let i=0;i<W*H/900;i++){ const x=R()*W,y=R()*H; c.fillStyle=kind==='terra'?`rgba(${R()<.5?'20,10,2':'150,120,80'},${rnd(.12,.3)})`:`rgba(${R()<.5?'120,90,50':'250,235,200'},${rnd(.1,.25)})`; c.beginPath(); c.ellipse(x,y,rnd(1,2.8),rnd(.8,2),rnd(0,TAU),0,TAU); c.fill(); } } }
 
 /* ---- macchie ---- */
 const DIFK=['mud','rubble','tall','snow','swamp'];
 function drawPatches(c,W,H,patches){
+  if(SNOWENV&&patches)patches=patches.map(p=>['tall','dry','leaves','swamp','field','sand'].includes(p.kind)?{...p,kind:'snow'}:p);
+  if(LAVAENV&&patches)patches=patches.map(p=>['tall','dry','leaves','swamp','field','sand','snow'].includes(p.kind)?{...p,kind:'rubble'}:p);
   const dsq=new Set(); if(!patches||!patches.length)return [];
   const kinds=[...new Set(patches.map(p=>p.kind))];
   for(const kind of kinds){ const ps=patches.filter(p=>p.kind===kind);

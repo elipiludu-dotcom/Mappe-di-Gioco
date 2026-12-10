@@ -67,7 +67,7 @@ function caveSample(F,px,py){ const G=CAVE_G; const x=Math.min(F.FW-1.001,Math.m
 function drawCaveRock(c,W,H,map){ const F=caveField(map); const pal=map.ground.cavePal||{h:30,s:9}; const rect=[{x:0,y:0,w:W,h:H}];
   const t=textureRects(W,H,rect,(x,y)=>{ const wx=(fbm(x*.02,y*.02,3,81)-.5)*.2+(vnoise(x*.1,y*.1,82)-.5)*.02; const v=caveSample(F,x,y)+wx; if(v<.1)return [0,0,0,0];
     const lit=(caveSample(F,x-3,y-3)-caveSample(F,x+3,y+3))*5; const gn=(vnoise(x*.7,y*.7,83)-.5)*6+(fbm(x*.05,y*.05,3,84)-.5)*8;
-    if(v>=.5){ let L=25+fbm(x*.011,y*.011,4,71)*14+fbm(x*.08,y*.08,3,72)*8+(vnoise(x*.9,y*.9)-.5)*8; if(fbm(x*.025,y*.025,3,74)>.62)L-=6; L-=Math.max(0,.62-v)*60; if(Math.abs(v-.5)<.012)return [8,6,4,255]; return hsl2rgb(32+(fbm(x*.03,y*.03,2)-.5)*12,14,L); }
+    if(v>=.5){ let L=25+fbm(x*.011,y*.011,4,71)*14+fbm(x*.08,y*.08,3,72)*8+(vnoise(x*.9,y*.9)-.5)*8; if(fbm(x*.025,y*.025,3,74)>.62)L-=6; L-=Math.max(0,.62-v)*60; if(Math.abs(v-.5)<.012)return [8,6,4,255]; { const cx=Math.floor(x/S),cy=Math.floor(y/S); if(map.ground.cave[cy]&&map.ground.cave[cy][cx]==='1')return [0,0,0,Math.round(Math.max(0,.62-v)*230)]; } return hsl2rgb(32+(fbm(x*.03,y*.03,2)-.5)*12,14,L); }
     let L,band; if(v>.37){ L=40; band=0; } else if(v>.25){ L=29; band=1; } else { L=20; band=2; }
     L+=lit*7+gn; const dEdge=Math.min(Math.abs(v-.5),Math.abs(v-.37),Math.abs(v-.25),Math.abs(v-.1));
     if(Math.abs(v-.5)<.014||Math.abs(v-.1)<.02)return [8,6,4,255];

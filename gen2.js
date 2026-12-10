@@ -12,7 +12,7 @@ Object.assign(PRESETS.building,{
   cappella:{n:'Cappella',tipo:'cappella',stanze:1,muri:'pietra'},
   dungeon:{n:'Dungeon',tipo:'dungeon',stanze:6,muri:'pietra'},
   cripta:{n:'Cripta',tipo:'cripta',stanze:5,muri:'pietra_spessa'},
-  grotta:{n:'Grotta',tipo:'grotta',stanze:1,muri:'grotta'}
+  grotta:{n:'Grotta',tipo:'grotta',stanze:4,muri:'grotta'}
 });
 const _genOutdoor=genOutdoor;
 function clearArea(x0,y0,x1,y1,types=['albero','cespuglio','roccia','macerie']){ for(let i=OBJS.length-1;i>=0;i--){ const o=OBJS[i]; if(types.includes(o.type)&&o.x>=x0&&o.x<=x1&&o.y>=y0&&o.y<=y1)OBJS.splice(i,1); } }
@@ -103,6 +103,7 @@ function genHouseLike(p,tipo){
   m.opts=Object.assign({},m.opts); exteriorTail(m,o,W,H,bx,by,bw,bh,dx,{wide});
   m.objects=OBJS; return m; }
 
+function lavaPits(m,spots,n){ let k=0; for(const s of spots){ if(k>=n)break; const sc=rnd(1,1.45); if(OBJS.some(q=>{ if(/torcia|tappeto|porta|scalini/.test(q.type))return false; const e=OBJ[q.type]?OBJ[q.type].ext(q):[24,24]; return Math.hypot(q.x-s[0],q.y-s[1])<Math.max(e[0],e[1])/S*.62*(q.s||1)+sc*1.05; }))continue; addObj('fossa_lava',s[0],s[1],ri(0,359),{s:sc}); occupy(s[0],s[1],sc*1.1); k++; } }
 /* ---------- dungeon / cripta ---------- */
 function genDungeon(p,tipo){
   R=mulberry(p.seed); OCC=[]; OBJS=[]; UID=1;
@@ -143,17 +144,23 @@ function genDungeon(p,tipo){
     else if(kind==='colonne'){ for(const sx of [.28,.72])for(const sy of [.3,.7]){ addObj('colonna',r.x+r.w*sx,r.y+r.h*sy,0); occupy(r.x+r.w*sx,r.y+r.h*sy,.8); } if(R()<.5)addObj('macerie',cx,cy,rnd(0,360),{s:.9}); }
     else if(kind==='studio'){ putIn(r,'tavolo_alchimista',1.5,{len:2},{rot:0,k:.75}); putIn(r,'scaffale',1.4,{},{wall:true,side:0,d:.55,k:.6}); putIn(r,'tappeto',1.6,{s:.8},{k:.5}); addObj('candela',cx+.5,cy+.4,0); }
     torchesIn(r,r.w*r.h>40?3:2); });
+  if(o.lava){ const sp=[]; for(const r of rooms)for(let i=0;i<8;i++)sp.push([r.x+1.5+R()*(r.w-3),r.y+1.5+R()*(r.h-3)]); lavaPits(m,sp,Math.max(2,Math.round(rooms.length*.9))); }
   m.objects=OBJS; return m; }
 
 /* ---------- grotta ---------- */
 function genCave(p){
   R=mulberry(p.seed); OCC=[]; OBJS=[]; UID=1;
   const W=p.w,H=p.h,o=p.opts||{}; const m=newMap({...p,kind:'building'},p.name||'Mappa'); const g=m.ground; m.opts=Object.assign({},m.opts,{erba:o.fuori||'bianco'});
-  let grid; for(let attempt=0;attempt<12;attempt++){ grid=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>x>1&&y>1&&x<W-2&&y<H-2&&R()<.53));
-    for(let it=0;it<4;it++){ const ng=grid.map(r=>r.slice()); for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){ let n=0; for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(grid[y+dy][x+dx])n++; ng[y][x]=n>=5; } grid=ng; }
-    // regione più grande
-    const lab=Array.from({length:H},()=>Array(W).fill(0)); let best=0,bestL=0,L=0; for(let y=0;y<H;y++)for(let x=0;x<W;x++){ if(!grid[y][x]||lab[y][x])continue; L++; let c=0; const st=[[x,y]]; lab[y][x]=L; while(st.length){ const [a,b]=st.pop(); c++; for(const [da,db] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=a+da,ny=b+db; if(nx>=0&&ny>=0&&nx<W&&ny<H&&grid[ny][nx]&&!lab[ny][nx]){ lab[ny][nx]=L; st.push([nx,ny]); } } } if(c>best){best=c;bestL=L;} }
-    for(let y=0;y<H;y++)for(let x=0;x<W;x++)grid[y][x]=lab[y][x]===bestL; if(best>W*H*.3)break; }
+  const N=Math.max(1,o.stanze||4); let grid=Array.from({length:H},()=>Array(W).fill(false));
+  const cs=[]; for(let t=0;t<400&&cs.length<N;t++){ const rr=rnd(2,Math.min(3.3,Math.min(W,H)/2-1.5)); const cx=rnd(rr+2,W-rr-2),cy=rnd(rr+2,H-rr-2); if(cs.some(q=>Math.hypot(q.x-cx,q.y-cy)<q.r+rr+3.2))continue; cs.push({x:cx,y:cy,r:rr,e:rnd(.75,1.25),a:rnd(0,3),ph:[rnd(0,6),rnd(0,6)]}); }
+  if(!cs.length)cs.push({x:W/2,y:H/2,r:Math.min(W,H)/3,e:1,a:0,ph:[1,2]});
+  for(const q of cs)for(let y=0;y<H;y++)for(let x=0;x<W;x++){ const dx=x+.5-q.x,dy=y+.5-q.y; const ang=Math.atan2(dy,dx); const rad=q.r*(1+.22*Math.sin(ang*3+q.ph[0])+.12*Math.sin(ang*5+q.ph[1])); const d=Math.hypot(dx*q.e,dy/q.e); if(d<rad&&x>1&&y>1&&x<W-2&&y<H-2)grid[y][x]=true; }
+  // cunicoli tra le stanze (albero di connessione) con andamento sinuoso
+  const order=[cs[0]],rest=cs.slice(1); while(rest.length){ let bi=0,bd=1e9,bj=0; rest.forEach((r,i)=>order.forEach((q,j)=>{ const d=Math.hypot(q.x-r.x,q.y-r.y); if(d<bd){bd=d;bi=i;bj=j;} })); const A=order[bj],B=rest.splice(bi,1)[0]; order.push(B);
+    const tw=1, len=Math.hypot(B.x-A.x,B.y-A.y), steps=Math.ceil(len*3); const ph=rnd(0,6),amp=rnd(.8,2); const nx=-(B.y-A.y)/len,ny=(B.x-A.x)/len;
+    for(let i=0;i<=steps;i++){ const t=i/steps,s=Math.sin(t*Math.PI)*Math.sin(t*5+ph)*amp; const px=A.x+(B.x-A.x)*t+nx*s,py=A.y+(B.y-A.y)*t+ny*s; for(let dy=-tw;dy<=tw;dy++)for(let dx=-tw;dx<=tw;dx++){ if(Math.hypot(dx,dy)>tw+.2)continue; const gx=Math.floor(px+dx*.5),gy=Math.floor(py+dy*.5); if(gx>1&&gy>1&&gx<W-2&&gy<H-2)grid[gy][gx]=true; } } }
+  // liscia i bordi
+  for(let it=0;it<2;it++){ const ng=grid.map(r=>r.slice()); for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){ let n=0; for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(grid[y+dy][x+dx])n++; ng[y][x]=n>=5; } grid=ng; }
   g.walls=[]; g.cave=grid.map(r=>r.map(v=>v?'1':'0').join('')); g.floors=runsFromGrid(grid,W,H,'cave');
   const cells=[]; for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(grid[y][x])cells.push([x+.5,y+.5]);
   const edgeDist=(x,y)=>{ let d=9; for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){ const gx=Math.floor(x)+dx,gy=Math.floor(y)+dy; if(!(gx>=0&&gy>=0&&gx<W&&gy<H&&grid[gy][gx]))d=Math.min(d,Math.hypot(dx,dy)); } return d; };
@@ -163,6 +170,7 @@ function genCave(p){
   for(let i=0;i<cells.length/10;i++){ const c=pick(cells); if(!free(c[0],c[1],.4,.7))continue; addObj('roccia',c[0]+rnd(-.3,.3),c[1]+rnd(-.3,.3),0,{r:rnd(8,15)}); occupy(c[0],c[1],.4); }
   if(o.falo){ const c=pick(cells); addObj('falo',c[0],c[1]); }
   if(o.tesoro!==false&&R()<.7){ const c=pick(cells); if(free(c[0],c[1],1,.8)){ addObj('scrigno_aperto',c[0],c[1],rnd(0,360)); addObj('tesoro',c[0]+.9,c[1],0,{s:.6}); } }
+  if(o.lava){ g.cavePal={h:8,s:16}; lavaPits(m,cells.map(c=>[c[0],c[1]]).sort(()=>R()-.5).slice(0,40),Math.max(2,Math.round(cells.length/55))); }
   m.objects=OBJS; return m; }
 
 const _generate=generate;

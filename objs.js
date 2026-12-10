@@ -46,7 +46,7 @@ const OBJ={
   carro:{n:'Carro rovesciato',cat:'Natura',z:2,ext:()=>[92,70],draw:c=>cartSprite(c),sh:null},
   ponte:{n:'Ponte',cat:'Natura',z:1,ext:o=>[(o.len||200)/2+10,(o.wid||58)/2+10],draw:(c,o)=>bridgeSprite(c,o.len||200,o.wid||58),sh:[14,.6,5,9]},
   bussola:{n:'Bussola',cat:'Decorazioni',z:5,ext:()=>[44,56],draw:c=>compassSprite(c,26),sh:null},
-  titolo:{n:'Cartiglio titolo',cat:'Decorazioni',z:5,ext:()=>[160,38],draw:(c,o)=>titleSprite(c,300,64,o.text||'Mappa',o.sub||'1 quadretto = 1 pollice'),sh:[8,.5,3,4]}
+  titolo:{n:'Cartiglio titolo',cat:'Decorazioni',z:5,ext:o=>{const [W,H]=titleDims(o);return [W/2+26,H/2+26];},draw:(c,o)=>titleSprite(c,o),sh:null}
 };
 const CATS=['Locanda','Porte','Natura','Rovine','Decorazioni'];
 // elementi ritagliabili (arredi in scala)
@@ -55,7 +55,7 @@ const spriteCache=new Map();
 function objExt(o){ const d=OBJ[o.type]; const e=d.ext(o); const s=o.s||1; return [e[0]*s,e[1]*s]; }
 function getSprite(o,k,shadows=false){
   const d=OBJ[o.type]; const [ex,ey]=d.ext(o);
-  const key=[o.type,o.seed,o.pal,o.r,o.len,o.T,o.open,o.flip,o.wid,o.fiori,o.moss,o.chairs,o.text,o.sub,k,shadows].join('|');
+  const key=[o.type,o.seed,o.pal,o.r,o.len,o.T,o.open,o.flip,o.wid,o.fiori,o.moss,o.chairs,o.text,o.sub,o.w,o.font,o.pg,o.fs,k,shadows,SNOWENV,LAVAENV].join('|');
   let e=spriteCache.get(key); if(e)return e;
   const pk=K,pr=R; K=k; initTextures(); GL.shadows=shadows; R=mulberry(o.seed||1);
   const cv=newCanvas(ex*2,ey*2),c=ctxOf(cv); c.translate(ex,ey); d.draw(c,o);

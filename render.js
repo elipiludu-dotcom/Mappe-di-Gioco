@@ -9,16 +9,16 @@ function mergeWalls(unit){
 function lakePoly(f){ return f.pts.map(p=>[p[0]*S,p[1]*S]); }
 function waterFeats(map){ return (map.ground.water||[]).map(f=>f.kind==='river'?{kind:'river',poly:smooth(f.pts),w:f.w}:{kind:'lake',poly:lakePoly(f)}); }
 // strato sotto (erba, acqua, sentieri, pavimenti, griglia)
-async function renderUnder(map,k,prog){
-  K=k; initTextures(); GL.shadows=true; R=mulberry(map.seed||1);
+async function renderUnder(map,k,prog){ await FONTS_READY;
+  K=k; initTextures(); GL.shadows=true; R=mulberry(map.seed||1); SNOWENV=!!(map.opts&&map.opts.erba==='neve'); LAVAENV=!!(map.opts&&map.opts.erba==='vulcano');
   const W=map.w*S,H=map.h*S; const cv=newCanvas(W,H),c=ctxOf(cv);
   drawBase(c,W,H,(map.opts&&map.opts.erba)||'verde'); if(prog)prog(.12); await tick();
   const dsq=drawPatches(c,W,H,map.ground.patches||[]); if(prog)prog(.2); await tick();
   drawTrails(c,W,H,(map.ground.trails||[]).map(t=>({poly:smooth(t.pts),w:t.w}))); if(prog)prog(.35); await tick();
   const wf=waterFeats(map); drawWater(c,W,H,wf,map.opts&&map.opts.palude); if(prog)prog(.5); await tick();
   const fl=effFloors(map); drawFloors(c,W,H,fl); if(prog)prog(.62); await tick();
-  const er=(map.opts&&map.opts.erba)||'verde'; const gcol=er==='neve'?'rgba(40,60,90,.35)':(er==='nero'||er==='grigio')?'rgba(0,0,0,.34)':'rgba(0,0,0,.30)';
-  if(er==='nero'||er==='grigio'||er==='bianco'){ c.save(); c.beginPath(); for(const f of fl)c.rect(f.x*S,f.y*S,f.w*S,f.h*S); c.clip(); drawGrid(c,W,H,gcol); c.restore(); } else drawGrid(c,W,H,gcol);
+  const er=(map.opts&&map.opts.erba)||'verde'; const gcol=er==='vulcano'?'rgba(255,170,110,.16)':er==='neve'?'rgba(40,60,90,.35)':(er==='nero'||er==='grigio')?'rgba(0,0,0,.34)':'rgba(0,0,0,.30)'; const gc2=map.ground.cave?'rgba(0,0,0,.45)':gcol;
+  if(er==='nero'||er==='grigio'||er==='bianco'){ c.save(); c.beginPath(); for(const f of fl)c.rect(f.x*S,f.y*S,f.w*S,f.h*S); c.clip(); drawGrid(c,W,H,gc2); c.restore(); } else drawGrid(c,W,H,gcol);
   if(map.ground.cave)drawCaveRock(c,W,H,map);
   cv._dsq=dsq; return cv; }
 function drawWallsOn(c,map){ const W=map.w*S,H=map.h*S; drawWallsAll(c,mergeWalls(map.ground.walls||[]),W,H); }
@@ -32,7 +32,7 @@ function drawObjects(c,map,k,sel){
     c.drawImage(sp.cv,-sp.ex,-sp.ey,sp.ex*2,sp.ey*2); c.restore(); } }
 function lightPass(c,map,mode){
   const W=map.w*S,H=map.h*S; const lights=(mode==='day')?[]:lightsOf(map);
-  applyLighting(c,W,H,{ambient:AMB[mode],lights,vig:mode==='day'?.2:.36,gradient:mode==='day'?['rgba(40,30,10,.12)','rgba(0,0,0,0)']:null}); }
+  applyLighting(c,W,H,{ambient:(SNOWENV&&mode==='day')?[204,222,250]:(LAVAENV&&mode==='day')?[236,176,140]:AMB[mode],lights,vig:mode==='day'?.2:.36,gradient:mode==='day'?['rgba(40,30,10,.12)','rgba(0,0,0,0)']:null}); }
 // rendering completo (stampa / anteprima)
 async function renderMap(map,k,o={}){
   const prog=o.prog; const under=o.under||await renderUnder(map,k,prog);
