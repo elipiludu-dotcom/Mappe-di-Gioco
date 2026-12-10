@@ -154,7 +154,7 @@ function genCave(p){
     // regione più grande
     const lab=Array.from({length:H},()=>Array(W).fill(0)); let best=0,bestL=0,L=0; for(let y=0;y<H;y++)for(let x=0;x<W;x++){ if(!grid[y][x]||lab[y][x])continue; L++; let c=0; const st=[[x,y]]; lab[y][x]=L; while(st.length){ const [a,b]=st.pop(); c++; for(const [da,db] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=a+da,ny=b+db; if(nx>=0&&ny>=0&&nx<W&&ny<H&&grid[ny][nx]&&!lab[ny][nx]){ lab[ny][nx]=L; st.push([nx,ny]); } } } if(c>best){best=c;bestL=L;} }
     for(let y=0;y<H;y++)for(let x=0;x<W;x++)grid[y][x]=lab[y][x]===bestL; if(best>W*H*.3)break; }
-  g.walls=wallsFromGrid(grid,W,H,'grotta'); g.floors=runsFromGrid(grid,W,H,'cave');
+  g.walls=[]; g.cave=grid.map(r=>r.map(v=>v?'1':'0').join('')); g.floors=runsFromGrid(grid,W,H,'cave');
   const cells=[]; for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(grid[y][x])cells.push([x+.5,y+.5]);
   const edgeDist=(x,y)=>{ let d=9; for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){ const gx=Math.floor(x)+dx,gy=Math.floor(y)+dy; if(!(gx>=0&&gy>=0&&gx<W&&gy<H&&grid[gy][gx]))d=Math.min(d,Math.hypot(dx,dy)); } return d; };
   g.patches=[]; for(let i=0;i<3;i++){ const c=pick(cells); addPatch(m,'rubble',c[0],c[1],rnd(1.2,2),rnd(1,1.6)); } for(let i=0;i<ri(2,3);i++){ const c=pick(cells); addPatch(m,'mud',c[0],c[1],rnd(1.3,2.4),rnd(1,1.8)); }

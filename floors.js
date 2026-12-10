@@ -55,3 +55,23 @@ function roomFill(map,cx,cy,cap=700){ const cells=floorCells(map); const start=c
     const nb=[[x+1,y,'v'+(x+1)+','+y],[x-1,y,'v'+x+','+y],[x,y+1,'h'+x+','+(y+1)],[x,y-1,'h'+x+','+y]];
     for(const [nx,ny,k] of nb){ const key=ny*1000+nx; if(seen.has(key)||!cells.has(key)||blk.has(k))continue; seen.add(key); st.push([nx,ny]); } }
   return out; }
+
+/* ---- grotte: roccia a strati con bordo morbido ---- */
+const CAVE_G=8;
+function caveField(map){ const cv=map.ground.cave; if(map._cf&&map._cfk===cv.join('|'))return map._cf; const W=map.w,H=map.h,G=CAVE_G,FW=W*G,FH=H*G; let a=new Float32Array(FW*FH),b=new Float32Array(FW*FH);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(cv[y][x]==='1')for(let j=0;j<G;j++)for(let i=0;i<G;i++)a[(y*G+j)*FW+x*G+i]=1;
+  const rad=10; for(let pass=0;pass<2;pass++){ for(let y=0;y<FH;y++){ let s=0; const row=y*FW; for(let x=-rad;x<=rad;x++)s+=a[row+Math.min(FW-1,Math.max(0,x))]; for(let x=0;x<FW;x++){ b[row+x]=s/(2*rad+1); s+=a[row+Math.min(FW-1,x+rad+1)]-a[row+Math.max(0,x-rad)]; } }
+    for(let x=0;x<FW;x++){ let s=0; for(let y=-rad;y<=rad;y++)s+=b[Math.min(FH-1,Math.max(0,y))*FW+x]; for(let y=0;y<FH;y++){ a[y*FW+x]=s/(2*rad+1); s+=b[Math.min(FH-1,y+rad+1)*FW+x]-b[Math.max(0,y-rad)*FW+x]; } } }
+  map._cf={f:a,FW,FH}; map._cfk=cv.join('|'); return map._cf; }
+function caveSample(F,px,py){ const G=CAVE_G; const x=Math.min(F.FW-1.001,Math.max(0,px/S*G-.5)),y=Math.min(F.FH-1.001,Math.max(0,py/S*G-.5)); const x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0,i=y0*F.FW+x0,f=F.f; return (f[i]*(1-fx)+f[i+1]*fx)*(1-fy)+(f[i+F.FW]*(1-fx)+f[i+F.FW+1]*fx)*fy; }
+function drawCaveRock(c,W,H,map){ const F=caveField(map); const pal=map.ground.cavePal||{h:30,s:9}; const rect=[{x:0,y:0,w:W,h:H}];
+  const t=textureRects(W,H,rect,(x,y)=>{ const wx=(fbm(x*.02,y*.02,3,81)-.5)*.2+(vnoise(x*.1,y*.1,82)-.5)*.02; const v=caveSample(F,x,y)+wx; if(v<.1)return [0,0,0,0];
+    const lit=(caveSample(F,x-3,y-3)-caveSample(F,x+3,y+3))*5; const gn=(vnoise(x*.7,y*.7,83)-.5)*6+(fbm(x*.05,y*.05,3,84)-.5)*8;
+    if(v>=.5){ let L=25+fbm(x*.011,y*.011,4,71)*14+fbm(x*.08,y*.08,3,72)*8+(vnoise(x*.9,y*.9)-.5)*8; if(fbm(x*.025,y*.025,3,74)>.62)L-=6; L-=Math.max(0,.62-v)*60; if(Math.abs(v-.5)<.012)return [8,6,4,255]; return hsl2rgb(32+(fbm(x*.03,y*.03,2)-.5)*12,14,L); }
+    let L,band; if(v>.37){ L=40; band=0; } else if(v>.25){ L=29; band=1; } else { L=20; band=2; }
+    L+=lit*7+gn; const dEdge=Math.min(Math.abs(v-.5),Math.abs(v-.37),Math.abs(v-.25),Math.abs(v-.1));
+    if(Math.abs(v-.5)<.014||Math.abs(v-.1)<.02)return [8,6,4,255];
+    if(Math.abs(v-.37)<.007||Math.abs(v-.25)<.007)L*=.55;
+    if(v<.5&&v>.48)L+=10;
+    return hsl2rgb(pal.h+(vnoise(x*.03,y*.03,85)-.5)*8,pal.s,L); });
+  c.drawImage(t,0,0,W,H); }
