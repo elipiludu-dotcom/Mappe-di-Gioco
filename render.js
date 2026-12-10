@@ -16,8 +16,8 @@ async function renderUnder(map,k,prog){ await FONTS_READY;
   const dsq=drawPatches(c,W,H,map.ground.patches||[]); if(prog)prog(.2); await tick();
   drawTrails(c,W,H,(map.ground.trails||[]).map(t=>({poly:smooth(t.pts),w:t.w}))); if(prog)prog(.35); await tick();
   const wf=waterFeats(map); drawWater(c,W,H,wf,map.opts&&map.opts.palude); if(prog)prog(.5); await tick();
-  const fl=effFloors(map); drawFloors(c,W,H,fl); if(prog)prog(.62); await tick();
-  const er=(map.opts&&map.opts.erba)||'verde'; const gcol=er==='vulcano'?'rgba(255,170,110,.16)':er==='neve'?'rgba(40,60,90,.35)':(er==='nero'||er==='grigio')?'rgba(0,0,0,.34)':'rgba(0,0,0,.30)'; const gc2=map.ground.cave?'rgba(0,0,0,.45)':gcol;
+  const fl=effFloors(map); drawFloors(c,W,H,fl); ageFloors(c,W,H,map,fl,map.ground.cave?.55:1); if(prog)prog(.62); await tick();
+  const er=(map.opts&&map.opts.erba)||'verde'; const gcol=er==='vulcano'?'rgba(255,170,110,.16)':er==='neve'?'rgba(40,60,90,.35)':(er==='nero'||er==='grigio')?'rgba(0,0,0,.34)':'rgba(0,0,0,.30)'; const gc2=map.ground.cave?'rgba(0,0,0,.5)':'rgba(0,0,0,.42)';
   if(er==='nero'||er==='grigio'||er==='bianco'){ c.save(); c.beginPath(); for(const f of fl)c.rect(f.x*S,f.y*S,f.w*S,f.h*S); c.clip(); drawGrid(c,W,H,gc2); c.restore(); } else drawGrid(c,W,H,gcol);
   if(map.ground.cave)drawCaveRock(c,W,H,map);
   cv._dsq=dsq; return cv; }
