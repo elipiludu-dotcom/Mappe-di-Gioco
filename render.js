@@ -16,8 +16,9 @@ async function renderUnder(map,k,prog){
   const dsq=drawPatches(c,W,H,map.ground.patches||[]); if(prog)prog(.2); await tick();
   drawTrails(c,W,H,(map.ground.trails||[]).map(t=>({poly:smooth(t.pts),w:t.w}))); if(prog)prog(.35); await tick();
   const wf=waterFeats(map); drawWater(c,W,H,wf,map.opts&&map.opts.palude); if(prog)prog(.5); await tick();
-  drawFloors(c,W,H,map.ground.floors||[]); if(prog)prog(.62); await tick();
-  drawGrid(c,W,H,map.opts&&map.opts.erba==='neve'?'rgba(40,60,90,.35)':'rgba(0,0,0,.30)');
+  const fl=effFloors(map); drawFloors(c,W,H,fl); if(prog)prog(.62); await tick();
+  const er=(map.opts&&map.opts.erba)||'verde'; const gcol=er==='neve'?'rgba(40,60,90,.35)':(er==='nero'||er==='grigio')?'rgba(0,0,0,.34)':'rgba(0,0,0,.30)';
+  if(er==='nero'||er==='grigio'||er==='bianco'){ c.save(); c.beginPath(); for(const f of fl)c.rect(f.x*S,f.y*S,f.w*S,f.h*S); c.clip(); drawGrid(c,W,H,gcol); c.restore(); } else drawGrid(c,W,H,gcol);
   cv._dsq=dsq; return cv; }
 function drawWallsOn(c,map){ const W=map.w*S,H=map.h*S; drawWallsAll(c,mergeWalls(map.ground.walls||[]),W,H); }
 function lightsOf(map){ const L=[]; for(const o of map.objects){ const d=OBJ[o.type]; if(d&&d.light)L.push({x:o.x*S,y:o.y*S,r:d.light.r*S,a:d.light.a,col:d.light.col}); } return L; }

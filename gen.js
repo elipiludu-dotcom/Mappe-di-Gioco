@@ -59,7 +59,7 @@ function genOutdoor(p,keepWater){
   if(o.rovine){ const sp=freeSpot(W,H,5.2,300,6.5); if(sp){ const rw=ri(7,9),rh=ri(5,6),x0=Math.round(sp[0]-rw/2),y0=Math.round(sp[1]-rh/2); occupy(x0+rw/2,y0+rh/2,5.5); const rmat=R()<.65?'pietra':'mattoni';
       const segs=[]; for(let x=0;x<rw;x++){ segs.push([x0+x,y0,x0+x+1,y0]); segs.push([x0+x,y0+rh,x0+x+1,y0+rh]); } for(let y=0;y<rh;y++){ segs.push([x0,y0+y,x0,y0+y+1]); segs.push([x0+rw,y0+y,x0+rw,y0+y+1]); }
       const gap=ri(1,rw-2); let nb=0; segs.forEach(s=>{ const keep=R()<.6&&!(s[1]===y0+rh&&s[0]===x0+gap); if(keep)g.walls.push([...s,rmat]); else if(nb<7&&R()<.55){ nb++; addObj('macerie',(s[0]+s[2])/2+rnd(-.3,.3),(s[1]+s[3])/2+rnd(-.3,.3),rnd(0,360),{s:rnd(.7,1.1)}); } });
-      for(let x=1;x<rw;x++)for(let y=1;y<rh;y++){ if(R()<.55)g.floors.push({x:x0+x-1,y:y0+y-1,w:1,h:1,kind:'stone'}); }
+      for(let x=1;x<rw;x++)for(let y=1;y<rh;y++){ if(R()<.55)g.floors.push({x:x0+x-1,y:y0+y-1,w:1,h:1,kind:'lastre'}); }
       for(const [cx2,cy2] of [[x0,y0],[x0+rw,y0],[x0,y0+rh],[x0+rw,y0+rh]]){ if(R()<.6)addObj('colonna',cx2+rnd(-.2,.2),cy2+rnd(-.2,.2),0); }
       addObj('colonna_caduta',x0+rw/2+rnd(-2,2),y0+rh/2+rnd(-1,1),rnd(0,180));
       if(!g.patches.some(p=>p.kind==='rubble'))addPatch(m,'rubble',x0+rw/2,y0+rh/2,rw/2+1.4,rh/2+1.2);
@@ -100,7 +100,7 @@ function genBuilding(p){
   const rooms=rects.map(r=>({...r,area:r.w*r.h})).sort((a,b)=>b.area-a.area);
   rooms.forEach((r,i)=>{ r.type=i===0?'sala':i===1?'cucina':(i===rooms.length-1&&rooms.length>3&&loc)?'dispensa':'camera'; if(!loc&&i===0)r.type='sala'; });
   if(rooms.length===1)rooms[0].type='sala';
-  const pav=o.pavimento||'auto'; for(const r of rooms){ let kind=(r.type==='cucina'||r.type==='dispensa')?'stone':'wood'; if(outM==='legno'&&r.type==='dispensa'&&pav==='auto')kind='dirt'; if(pav==='assi')kind='wood'; else if(pav==='pietra')kind='stone'; else if(pav==='terra')kind='dirt'; g.floors.push({x:r.x,y:r.y,w:r.w,h:r.h,kind,dir:R()<.5?'v':'h'}); }
+  const pav=o.pavimento||'auto'; for(const r of rooms){ let kind=(r.type==='cucina'||r.type==='dispensa')?'lastre':'wood'; if(outM==='legno'&&r.type==='dispensa'&&pav==='auto')kind='dirt'; kind=pavKind(pav,kind); g.floors.push({x:r.x,y:r.y,w:r.w,h:r.h,kind,dir:R()<.5?'v':'h'}); }
   const inRoom=(r,x,y,m2)=>x>r.x+m2&&x<r.x+r.w-m2&&y>r.y+m2&&y<r.y+r.h-m2;
   const tryPlace=(r,type,rad,extra={},opt={})=>{ for(let i=0;i<80;i++){ let x,y,rot=opt.rot||0; const mg=opt.wall?0:.8;
       if(opt.wall){ const side=opt.side||ri(0,3); const d=opt.d||rad+.3; if(side===0){x=rnd(r.x+rad+.4,r.x+r.w-rad-.4);y=r.y+d;rot=0;} else if(side===1){x=rnd(r.x+rad+.4,r.x+r.w-rad-.4);y=r.y+r.h-d;rot=180;} else if(side===2){y=rnd(r.y+rad+.4,r.y+r.h-rad-.4);x=r.x+d;rot=270;} else {y=rnd(r.y+rad+.4,r.y+r.h-rad-.4);x=r.x+r.w-d;rot=90;} if(opt.noRot)rot=opt.rot||0; }

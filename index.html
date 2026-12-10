@@ -35,7 +35,11 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 .tools{width:64px;background:var(--bg2);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;padding:10px 6px;flex:none}.tools button{background:var(--bg3);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 2px;cursor:pointer;font:inherit;font-size:11.5px}.tools button.on{background:var(--gold);color:#241a08;border-color:var(--gold)}.tools button span{display:block;font-size:20px;line-height:1.1}
 .edmain{flex:1;min-width:0;display:flex;flex-direction:column}.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .stage{flex:1;overflow:auto;background:#0b0907;position:relative}.stage .wrap{position:relative;display:inline-block;margin:20px}.stage canvas{display:block}.stage #ov{position:absolute;left:0;top:0}
-.side{width:230px;background:var(--bg2);border-left:1px solid var(--line);overflow:auto;padding:10px;flex:none}.side h3{font-size:14px;margin:10px 0 6px}.side .lib{display:flex;flex-wrap:wrap;gap:5px}.side .chip{font-size:12.5px;padding:5px 9px;border-radius:8px}
+.side{width:265px;background:var(--bg2);border-left:1px solid var(--line);overflow:auto;padding:10px;flex:none}.side h3{font-size:14px;margin:10px 0 6px}.side .lib{display:flex;flex-wrap:wrap;gap:5px}.side .chip{font-size:12.5px;padding:5px 9px;border-radius:8px}
+.tools .tg{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);text-align:center;margin:8px 0 1px}
+.toolopts{display:flex;align-items:center;gap:10px;padding:6px 12px;background:var(--bg3);border-bottom:1px solid var(--line);min-height:36px}
+.tabs{display:flex;gap:4px;margin-bottom:10px}.tabs button{flex:1;background:var(--bg3);border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:7px 2px;cursor:pointer;font:inherit;font-size:13px}.tabs button.on{background:var(--gold);color:#241a08;border-color:var(--gold);font-weight:600}
+.pane{display:none}.pane.on{display:block}.side details{border-bottom:1px solid var(--line);padding:4px 0}.side summary{cursor:pointer;font:600 14px Georgia,serif;color:var(--parch);padding:6px 2px}.side details .lib{padding:4px 0 8px}
 .hint{color:var(--mut);font-size:12.5px}
 #busy{position:fixed;inset:0;background:rgba(10,8,5,.78);display:none;align-items:center;justify-content:center;z-index:50}#busy.on{display:flex}.spin{width:34px;height:34px;border:4px solid var(--bg3);border-top-color:var(--gold);border-radius:50%;margin:0 auto 12px;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}#busy .bx{background:var(--bg2);border:1px solid var(--gold);border-radius:14px;padding:22px 28px;min-width:300px;text-align:center}.bar2{height:8px;background:var(--bg3);border-radius:9px;margin-top:12px;overflow:hidden}.bar2 i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
 .sheetprev{display:flex;gap:14px;flex-wrap:wrap}.sheetprev canvas{background:#fff;border:1px solid var(--line);max-width:360px;height:auto}
@@ -64,16 +68,24 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 </div></div></section>
 
 <section class="view" id="v-editor">
-<div class="tools"><button data-t="sel" class="on"><span>↖</span>Sposta</button><button data-t="muri"><span>▦</span>Muri</button><button data-t="gomma"><span>⌫</span>Gomma</button><button data-t="terreno"><span>▒</span>Terreno</button>
-<button id="bUndo"><span>↶</span>Annulla</button><button id="bRedo"><span>↷</span>Ripeti</button></div>
-<div class="edmain"><div class="bar"><input type="text" id="edName" style="width:190px"><div class="seg" id="edLight"><button data-l="day">☀</button><button data-l="night">☾</button><button data-l="torch">🔥</button></div>
-<span class="hint">Zoom</span><input type="range" id="zoom" min="30" max="150" value="70" style="width:110px"><label class="hint"><input type="checkbox" id="snap" checked> Aggancia</label><label class="hint"><input type="checkbox" id="difChk"> Icone terreno difficile</label>
-<select id="wallMat" style="display:none"><option value="pietra">Muro: pietra</option><option value="pietra_sottile">pietra sottile</option><option value="pietra_spessa">pietra spessa</option><option value="mattoni">mattoni</option><option value="legno">legno</option><option value="palizzata">palizzata</option><option value="secco">muretto a secco</option><option value="siepe">siepe</option><option value="grotta">roccia di grotta</option></select><select id="paintKind" style="display:none"><option value="mud">Fango</option><option value="tall">Erba alta</option><option value="rubble">Ghiaia e macerie</option><option value="dirt">Terra battuta</option><option value="dry">Erba secca</option><option value="sand">Sabbia</option><option value="snow">Neve</option><option value="leaves">Foglie</option><option value="swamp">Palude</option><option value="field">Campo arato</option><option value="rimuovi">✕ Rimuovi macchie</option></select>
+<div class="tools"><div class="tg">Modifica</div><button data-t="sel" class="on"><span>↖</span>Sposta</button>
+<div class="tg">Disegna</div><button data-t="muri"><span>▦</span>Muri</button><button data-t="pav"><span>▩</span>Pavimento</button><button data-t="terreno"><span>▒</span>Terreno</button><button data-t="gomma"><span>⌫</span>Gomma</button>
+<div class="tg">Storico</div><button id="bUndo"><span>↶</span>Annulla</button><button id="bRedo"><span>↷</span>Ripeti</button></div>
+<div class="edmain"><div class="bar"><button class="btn sm" id="bHome">← Le mie mappe</button><input type="text" id="edName" style="width:190px">
+<span class="hint">Zoom</span><input type="range" id="zoom" min="30" max="150" value="70" style="width:110px"><label class="hint"><input type="checkbox" id="snap" checked> Aggancia</label>
 <span style="flex:1"></span><button class="btn" id="bSave">Salva</button><button class="btn pri" id="bPrint">Stampa…</button></div>
+<div class="toolopts" id="toolOpts"><span class="hint" id="toolHint"></span>
+<select id="wallMat" style="display:none"><option value="pietra">Muro: pietra</option><option value="pietra_sottile">pietra sottile</option><option value="pietra_spessa">pietra spessa</option><option value="mattoni">mattoni</option><option value="legno">legno</option><option value="palizzata">palizzata</option><option value="secco">muretto a secco</option><option value="siepe">siepe</option><option value="grotta">roccia di grotta</option></select>
+<select id="paintKind" style="display:none"><option value="mud">Fango</option><option value="tall">Erba alta</option><option value="rubble">Ghiaia e macerie</option><option value="dirt">Terra battuta</option><option value="dry">Erba secca</option><option value="sand">Sabbia</option><option value="snow">Neve</option><option value="leaves">Foglie</option><option value="swamp">Palude</option><option value="field">Campo arato</option><option value="rimuovi">✕ Rimuovi macchie</option></select>
+<select id="floorKind" style="display:none"></select></div>
 <div class="stage" id="stage"><div class="wrap"><canvas id="cv"></canvas><canvas id="ov"></canvas></div></div></div>
-<div class="side"><h3>Oggetto selezionato</h3><div id="props" class="hint">Clicca un oggetto sulla mappa.</div>
-<div id="propBtns" style="display:none;gap:5px;flex-wrap:wrap;margin-top:6px"></div>
-<h3>Aggiungi</h3><div id="lib"></div><p class="hint">Muri: scegli il materiale in alto e trascina sulla griglia. Gomma: passa sui muri da togliere. Terreno: scegli il tipo in alto e dipingi sulla mappa. Tasti: R ruota, +/− scala, D duplica, Canc elimina, Ctrl+Z annulla.</p></div></section>
+<div class="side"><div class="tabs"><button data-p="add" class="on">Aggiungi</button><button data-p="obj">Oggetto</button><button data-p="map">Mappa</button></div>
+<div class="pane on" id="p-add"><input type="text" id="libQ" placeholder="Cerca un oggetto…" style="width:100%;margin-bottom:8px"><div id="lib"></div></div>
+<div class="pane" id="p-obj"><div id="props" class="hint">Clicca un oggetto sulla mappa.</div><div id="propBtns" style="display:none;gap:5px;flex-wrap:wrap;margin-top:8px"></div>
+<p class="hint" style="margin-top:14px">Tasti: R ruota, + / − scala, D duplica, Canc elimina, Ctrl+Z annulla.</p></div>
+<div class="pane" id="p-map"><h3>Luce</h3><div class="seg" id="edLight"><button data-l="day">☀ Giorno</button><button data-l="night">☾ Notte</button><button data-l="torch">🔥 Torce</button></div>
+<h3>Terreno difficile</h3><label class="hint"><input type="checkbox" id="difChk"> Mostra le icone sul terreno difficile</label>
+<h3>Come si usa</h3><p class="hint"><b>Muri:</b> scegli il materiale e trascina sulla griglia.<br><b>Pavimento:</b> scegli il tipo e clicca dentro una stanza; con Maiusc premuto colori solo il quadretto.<br><b>Terreno:</b> scegli il tipo e dipingi.<br><b>Gomma:</b> passa sui muri da togliere.</p></div></div></section>
 
 <section class="view" id="v-print"><div class="top"><h2>Stampa</h2></div><div class="two"><div>
 <div class="card"><h3>Mappa</h3><select id="prMap" style="width:100%"></select></div>
@@ -98,5 +110,5 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 <button class="btn" id="bExp">Esporta tutte le mappe</button> <label class="btn" style="display:inline-block">Importa da file<input type="file" id="bImp" accept=".json" multiple style="display:none"></label><p class="hint" id="spaceInfo"></p></div></section>
 </main>
 <div id="busy"><div class="bx"><div class="spin"></div><div class="serif" id="busyMsg" style="font-size:18px"></div><div class="bar2"><i id="busyBar"></i></div><div class="hint" style="margin-top:10px" id="busyNote">Sto lavorando: se la barra si ferma un attimo è normale, non si è bloccato nulla.</div><div class="hint" id="busyTime"></div></div></div>
-<script src="engine.js"></script><script src="art.js"></script><script src="terrain.js"></script><script src="objs.js"></script><script src="art2.js"></script><script src="render.js"></script><script src="gen.js"></script><script src="gen2.js"></script><script src="pdf.js"></script><script src="app.js"></script>
+<script src="engine.js"></script><script src="floors.js"></script><script src="art.js"></script><script src="terrain.js"></script><script src="objs.js"></script><script src="art2.js"></script><script src="render.js"></script><script src="gen.js"></script><script src="gen2.js"></script><script src="pdf.js"></script><script src="app.js"></script>
 </body></html>

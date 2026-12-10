@@ -68,7 +68,7 @@ function exteriorTail(m,o,W,H,bx,by,bw,bh,tx,spec){ const g=m.ground;
   for(let i=0;i<N*5&&N>0;i++){ const r=rnd(.95,1.35),x=rnd(-.2,W+.2),y=rnd(-.2,H+.2); if(!free(x,y,r,.62))continue; addObj('albero',x,y,rnd(0,360),{r:r*50,pal:pick(pals)}); occupy(x,y,r); N--; }
   if(o.cespugli!==false){ let nb=Math.round(W*H*.008); for(let i=0;i<nb*5&&nb>0;i++){ const r=rnd(.45,.65),x=rnd(.3,W-.3),y=rnd(.3,H-.3); if(!free(x,y,r,.55))continue; addObj('cespuglio',x,y,0,{r:r*46,fiori:!!o.fiori&&R()<.4}); occupy(x,y,r*.8); nb--; } } }
 function doorAt(x,y,rot,type,len,mat){ addObj(type,x,y,rot,{len,T:(MAT[mat]||MAT.pietra).T-2}); occupy(x,y,len>60?1.4:.95); }
-function floorKind(o,def){ const pv=o.pavimento||'auto'; return pv==='assi'?'wood':pv==='pietra'?'stone':pv==='terra'?'dirt':def; }
+function floorKind(o,def){ return pavKind(o.pavimento,def); }
 
 /* ---------- edifici singoli ---------- */
 function genHouseLike(p,tipo){
@@ -81,7 +81,7 @@ function genHouseLike(p,tipo){
   const T=(MAT[mat]||MAT.pietra).T-2;
   rectWalls(g,bx,by,bw,bh,mat,[{side:'b',at:gx,len:gw}]);
   const dx=bx+gx+gw/2; const dtype=tipo==='cappella'?'porta_doppia':wide?'portone':'porta'; doorAt(dx,by+bh,0,dtype,gw*46,mat);
-  g.floors.push({x:bx,y:by,w:bw,h:bh,kind:floorKind(o,tipo==='capanna'?(R()<.4?'dirt':'wood'):tipo==='stalla'?'dirt':'stone'),dir:'v'});
+  g.floors.push({x:bx,y:by,w:bw,h:bh,kind:floorKind(o,tipo==='capanna'?(R()<.4?'dirt':'wood'):tipo==='stalla'?'dirt':'lastre'),dir:'v'});
   if(tipo==='capanna'){ doorAt(bx+bw,by+Math.floor(bh/2)+.5,90,'finestra',30,mat); OBJS[OBJS.length-1].type='finestra';
     addObj('camino',bx+bw*rnd(.35,.65),by+.62,0); occupy(cx,by+.9,1.6); addObj('tappeto',cx,by+bh/2+.4,0,{s:.9});
     putIn(room,'letto',1.2,{pal:pick(['rosso','verde','grigio'])},{wall:true,side:2,d:1.25,noRot:true,rot:270,k:.7}); putIn(room,'tavolo_tondo',1.2,{s:.7},{k:.8}); for(let i=0;i<2;i++)putIn(room,'sgabello',.5,{},{k:.8});
@@ -106,11 +106,11 @@ function genHouseLike(p,tipo){
 /* ---------- dungeon / cripta ---------- */
 function genDungeon(p,tipo){
   R=mulberry(p.seed); OCC=[]; OBJS=[]; UID=1;
-  const W=p.w,H=p.h,o=p.opts||{}; const m=newMap({...p,kind:'building'},p.name||'Mappa'); const g=m.ground; m.opts=Object.assign({},m.opts,{erba:'roccia'});
+  const W=p.w,H=p.h,o=p.opts||{}; const m=newMap({...p,kind:'building'},p.name||'Mappa'); const g=m.ground; m.opts=Object.assign({},m.opts,{erba:o.fuori||'bianco'});
   const mat=MAT[o.muri]?o.muri:'pietra'; const crypt=tipo==='cripta'; const T=MAT[mat].T-2;
-  const grid=Array.from({length:H},()=>Array(W).fill(false)); const N=Math.max(2,o.stanze||6);
+  const grid=Array.from({length:H},()=>Array(W).fill(false)); const N=Math.max(1,o.stanze||6);
   const rooms=[]; for(let t=0;t<600&&rooms.length<N;t++){ const rw=ri(4,crypt?7:9),rh=ri(4,crypt?7:8); const x=ri(2,W-rw-2),y=ri(2,H-rh-2); if(rooms.some(q=>x<q.x+q.w+2&&x+rw+2>q.x&&y<q.y+q.h+2&&y+rh+2>q.y))continue; rooms.push({x,y,w:rw,h:rh}); }
-  if(rooms.length<2){ rooms.length=0; rooms.push({x:3,y:3,w:6,h:5},{x:W-10,y:H-9,w:6,h:5}); }
+  if(rooms.length<Math.min(N,2)){ rooms.length=0; rooms.push({x:3,y:3,w:6,h:5}); if(N>1)rooms.push({x:W-10,y:H-9,w:6,h:5}); }
   for(const r of rooms)for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++)grid[y][x]=true;
   const cw=R()<.35?1:2; const inRoom=(x,y)=>rooms.find(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h);
   const doorSet=new Set(); const doors=[];
@@ -123,7 +123,7 @@ function genDungeon(p,tipo){
       if(edge){ const k=edge.ex+','+edge.ey+','+edge.vert; if(doorSet.has(k))continue; doorSet.add(k); doors.push(edge); } } };
   const order=[rooms[0]]; const rest=rooms.slice(1); while(rest.length){ let best=null,bd=1e9,from=null; for(const a of order)for(const b of rest){ const d=Math.hypot(a.x-b.x,a.y-b.y); if(d<bd){bd=d;best=b;from=a;} } connect(from,best); order.push(best); rest.splice(rest.indexOf(best),1); }
   if(rooms.length>3&&!crypt){ const a=rooms[ri(0,rooms.length-1)],b=rooms[ri(0,rooms.length-1)]; if(a!==b)connect(a,b); }
-  g.walls=wallsFromGrid(grid,W,H,mat); g.floors=runsFromGrid(grid,W,H,floorKind(o,'stone'));
+  g.walls=wallsFromGrid(grid,W,H,mat); g.floors=runsFromGrid(grid,W,H,floorKind(o,'lastre'));
   g.floors.forEach(f=>{ f.dir=R()<.5?'v':'h'; });
   // porte
   for(const e of doors){ const vert=e.vert; const wide=cw===2; let type; const r=R();
@@ -148,7 +148,7 @@ function genDungeon(p,tipo){
 /* ---------- grotta ---------- */
 function genCave(p){
   R=mulberry(p.seed); OCC=[]; OBJS=[]; UID=1;
-  const W=p.w,H=p.h,o=p.opts||{}; const m=newMap({...p,kind:'building'},p.name||'Mappa'); const g=m.ground; m.opts=Object.assign({},m.opts,{erba:'roccia'});
+  const W=p.w,H=p.h,o=p.opts||{}; const m=newMap({...p,kind:'building'},p.name||'Mappa'); const g=m.ground; m.opts=Object.assign({},m.opts,{erba:o.fuori||'bianco'});
   let grid; for(let attempt=0;attempt<12;attempt++){ grid=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>x>1&&y>1&&x<W-2&&y<H-2&&R()<.53));
     for(let it=0;it<4;it++){ const ng=grid.map(r=>r.slice()); for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){ let n=0; for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(grid[y+dy][x+dx])n++; ng[y][x]=n>=5; } grid=ng; }
     // regione più grande

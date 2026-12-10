@@ -58,6 +58,9 @@ function drawBase(c,W,H,kind){
   if(G[kind]){ drawGrass(c,W,H,G[kind]); return; }
   const f={ terra:(x,y)=>{ let L=28+fbm(x*.01,y*.01,4,5)*16+fbm(x*.08,y*.08,3,6)*9+(vnoise(x*.9,y*.9)-.5)*9; if(vnoise(x*.35,y*.35,7)>.85)L+=13; if(fbm(x*.03,y*.03,3,8)>.64)L-=6; return hsl2rgb(28+(fbm(x*.03,y*.03,2)-.5)*10,30,L); },
     sabbia:(x,y)=>{ const rip=Math.sin((x*.05+fbm(x*.01,y*.01,3,9)*9)+y*.015)*3; const L=62+fbm(x*.01,y*.01,3,10)*10+rip+(vnoise(x*.9,y*.9)-.5)*7; return hsl2rgb(42+(fbm(x*.02,y*.02,2)-.5)*8,42,L); },
+    nero:(x,y)=>hsl2rgb(30,6,7+vnoise(x*.03,y*.03,9)*3),
+    grigio:(x,y)=>hsl2rgb(30,5,24+vnoise(x*.03,y*.03,9)*4+(vnoise(x*.6,y*.6)-.5)*2),
+    bianco:(x,y)=>[245,243,236],
     roccia:(x,y)=>{ const n=fbm(x*.012,y*.012,4,13); let L=17+n*13+fbm(x*.07,y*.07,3,14)*7+(vnoise(x*.8,y*.8)-.5)*6; const w=Math.abs(fbm(x*.02,y*.02,3,15)-.5); if(w<.018)L-=9; return hsl2rgb(30+n*14,9,L); },
     neve:(x,y)=>{ const n=fbm(x*.015,y*.015,4,11); let L=84+n*9+(vnoise(x*.8,y*.8)-.5)*4; if(vnoise(x*.5,y*.5,12)>.92)L+=6; return hsl2rgb(210-n*10,16+(1-n)*14,Math.min(97,L)); } }[kind]||((x,y)=>[60,90,40]);
   c.drawImage(texture(W,H,f),0,0,W,H);
