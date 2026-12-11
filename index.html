@@ -26,7 +26,8 @@ main{flex:1;min-width:0;display:flex;flex-direction:column}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:var(--bg3);border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13.5px}
 .chip.on{background:var(--gold);color:#fffdf7;border-color:var(--gold);font-weight:600}.chip.dis{opacity:.45;cursor:default}.chip small{opacity:.8;margin-left:4px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{background:var(--bg3);color:var(--mut);border:0;padding:7px 13px;cursor:pointer;font:inherit;font-size:13.5px}.seg button.on{background:var(--gold);color:#fffdf7;font-weight:600}
-.row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:14px}.row label{flex:1}.row .v{width:70px;text-align:right;color:var(--mut)}
+.row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:14px}.row label{flex:1}
+.row label.sw{flex:none}.row .v{width:70px;text-align:right;color:var(--mut)}
 input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=number],select{background:var(--bg3);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit}
 .sw{position:relative;width:38px;height:22px;flex:none}.sw input{display:none}.sw span{position:absolute;inset:0;background:var(--bg3);border:1px solid var(--line);border-radius:99px;cursor:pointer;transition:.15s}.sw span:after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--mut);transition:.15s}.sw input:checked+span{background:var(--gold);border-color:var(--gold)}.sw input:checked+span:after{left:18px;background:#fffdf7}
 .prev{background:#e9e1cd;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;min-height:260px;position:relative}.prev canvas{max-width:100%;height:auto;border-radius:6px}
@@ -69,6 +70,21 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 #objBar .nm{font-weight:700;font-size:13px;margin-bottom:4px}#propBtns{display:flex;flex-wrap:wrap;gap:4px}#propBtns .btn.sm{padding:5px 8px}
 #panel .seg{margin-bottom:4px}#panel label.hint{display:block;margin:6px 0;font-size:13.5px;color:var(--ink)}
 @media(max-width:900px){.edrow .side{width:215px}.cards{grid-template-columns:repeat(2,1fr)}.steps button{flex-direction:column;gap:2px;font-size:11px}}
+/* nuova mappa a passi */
+.wz{display:grid;grid-template-columns:460px 1fr;gap:20px;align-items:start}.wzright{position:sticky;top:0}
+.wsteps{display:flex;gap:6px;margin-bottom:12px}.wsteps button{flex:1;font:inherit;font-size:12px;color:var(--mut);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:6px 2px;cursor:pointer}.wsteps b{display:block;font-size:16px}.wsteps .on{background:var(--gold);color:#fff;border-color:var(--gold)}.wsteps button:disabled{opacity:.45;cursor:default}
+.wq{font:700 21px Georgia,serif;margin:12px 0 8px;color:var(--parch)}.wsub{font-weight:700;margin:14px 0 6px;font-size:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g3 .card2{position:relative}.g3 .card2 img{height:80px}.g3 .card2.o img{height:64px}.g3 .card2.on:after{content:"✓";position:absolute;top:7px;right:7px;background:var(--gold);color:#fff;border-radius:50%;width:22px;height:22px;line-height:22px;font-size:14px}
+.g3 .card2 .ico{height:80px;display:flex;align-items:center;justify-content:center;font-size:30px}
+.wbig,.wsz{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wbig.three{grid-template-columns:repeat(3,1fr)}
+.wbig button,.wsz button{font:inherit;font-size:15px;font-weight:700;padding:13px 8px;border-radius:12px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer}.wbig button.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.wsz small{display:block;font-weight:400;color:var(--mut);font-size:13px}.wsz button.on{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.wstep{display:flex;align-items:center;gap:10px;margin:8px 0}.wstep span{flex:1;font-weight:600}.wstep button{width:48px;height:44px;font-size:22px;border-radius:10px;border:2px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer}.wstep b{min-width:110px;text-align:center;font-size:16px}
+.btn.big{padding:11px 16px;font-size:15px}.wnav{display:flex;gap:8px;margin-top:18px}.wnav .pri{flex:1}
+.wgo{width:100%;margin-top:8px;font:inherit;font-size:16px;font-weight:700;padding:13px;border-radius:10px;border:2px solid var(--gold);background:var(--bg2);color:var(--gold2);cursor:pointer}.wgo:disabled{opacity:.4;cursor:default}
+.wbar{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.wbar .btn{flex:1}.wzright #nmName{width:100%;margin-bottom:10px}
+.prev img.ex{width:100%;max-width:440px;margin:0 auto;border-radius:6px;display:block}
+@media(max-width:1000px){.wz{grid-template-columns:1fr}.wzright{position:static}}
 </style></head><body>
 <nav><div class="logo">Mappe<br>di Gioco</div>
 <button data-v="archive" data-i="🗺" class="on">🗺 Le mie mappe</button><button data-v="new" data-i="✚">✚ Nuova mappa</button><button data-v="cut" data-i="✂">✂ Arredi da ritagliare</button><button data-v="print" data-i="🖨">🖨 Stampa</button><button data-v="set" data-i="⚙">⚙ Impostazioni</button></nav>
@@ -76,20 +92,14 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 <section class="view on" id="v-archive"><div class="top"><h2>Le mie mappe</h2><button class="btn pri" onclick="show('new')">+ Nuova mappa</button></div><div id="bkInfo"></div><div class="grid" id="mapGrid"></div></section>
 
 <section class="view" id="v-new"><div class="top"><h2>Nuova mappa</h2></div>
-<div class="two"><div>
-<div class="card"><h3>Tipo di luogo</h3><div class="seg" id="kindSeg"><button data-k="outdoor" class="on">Spazio aperto</button><button data-k="building">Interno / dungeon</button></div>
-<div class="chips" id="presets" style="margin-top:12px"></div></div>
-<div class="card"><h3>Dimensioni <span class="hint">(1 quadretto = 1 pollice)</span></h3>
-<div class="row"><label>Larghezza</label><input type="range" id="sw" min="14" max="42" value="30"><span class="v" id="swv"></span></div>
-<div class="row"><label>Altezza</label><input type="range" id="sh" min="10" max="30" value="22"><span class="v" id="shv"></span></div></div>
-<div class="card"><h3>Ambiente</h3><div id="toggles"></div></div>
-<div class="card"><h3>Luce</h3><div class="seg" id="lightSeg"><button data-l="day" class="on">☀ Giorno</button><button data-l="night">☾ Notte</button><button data-l="torch">🔥 Torce</button></div></div>
-</div><div>
-<div class="top" style="margin-bottom:10px"><input type="text" id="nmName" placeholder="Nome mappa" style="flex:1;min-width:160px">
-<button class="btn pri" id="bGen">Genera</button><button class="btn" id="bVar">Un'altra variante</button><button class="btn" id="bKeep">Mantieni il fiume, cambia il resto</button><button class="btn pri" id="bOpen" disabled>Apri nell'editor</button><button class="btn" id="bSaveNew" disabled>Salva senza aprire</button></div>
-<div class="prev" id="prev"><div class="hint" style="padding:90px 0">Scegli un luogo e premi «Genera».</div></div>
-
-</div></div></section>
+<div class="wz"><div class="wzleft"><div class="wsteps" id="wsteps"></div><div id="wbody"></div>
+<div class="wnav"><button class="btn big" id="bBack">← Indietro</button><button class="btn pri big" id="bNext">Avanti →</button></div>
+<button class="wgo" id="bGen">✨ Genera subito la mappa</button></div>
+<div class="wzright"><input type="text" id="nmName" placeholder="Nome mappa">
+<div class="prev" id="prev"></div>
+<div class="wbar"><button class="btn big" id="bPrevVar" disabled>↩ Variante precedente</button><button class="btn big pri" id="bVar" disabled>🎲 Un'altra variante</button><button class="btn big" id="bKeep">Tieni il fiume, cambia il resto</button></div>
+<div class="wbar"><button class="btn big pri" id="bOpen" disabled>✏️ Apri nell'editor</button><button class="btn big" id="bSaveNew" disabled>💾 Salva</button></div>
+<p class="hint" id="nmInfo"></p></div></div></section>
 
 <section class="view" id="v-editor">
 <div class="edmain"><div class="bar"><button class="btn sm" id="bHome">← Le mie mappe</button><input type="text" id="edName" style="width:210px"><span style="flex:1"></span><button class="btn sm" id="bUndo">↶ Annulla</button><button class="btn sm" id="bRedo">↷ Ripeti</button><button class="btn" id="bSave">Salva</button><button class="btn pri" id="bPrint">Stampa…</button></div>
@@ -100,13 +110,17 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 
 <section class="view" id="v-print"><div class="top"><h2>Stampa</h2></div><div class="two"><div>
 <div class="card"><h3>Mappa</h3><select id="prMap" style="width:100%"></select></div>
+<div class="card"><h3>Cosa stampare</h3>
+<div class="row"><div class="seg" id="prMode"><button data-p="all" class="on">Mappa intera</button><button data-p="sel">Selezione</button><button data-p="memo">Promemoria</button></div></div>
+<div class="row"><label>Formato foglio</label><div class="seg" id="prFmt"><button data-f="A4" class="on">A4</button><button data-f="A3">A3</button></div></div>
+<div class="row"><label>Nascondi porte segrete</label><label class="sw"><input type="checkbox" id="prHide" checked><span></span></label></div></div>
 <div class="card"><h3>Opzioni</h3>
 <div class="row"><label>Luce</label><div class="seg" id="prLight"><button data-l="day" class="on">☀</button><button data-l="night">☾</button><button data-l="torch">🔥</button></div></div>
 <div class="row"><label>Orientamento fogli</label><select id="prOri"><option value="auto">Automatico</option><option value="portrait">Verticale (7×10)</option><option value="landscape">Orizzontale (10×7)</option></select></div>
 <div class="row"><label>Qualità</label><select id="prQ"><option value="3">Buona (144 dpi, più veloce)</option><option value="4" selected>Alta (192 dpi, consigliata)</option><option value="5">Massima (240 dpi, molto lenta)</option></select></div>
 <div class="row"><label>Luminosità stampa</label><select id="prBright"><option value="1">Come a schermo</option><option value="1.12" selected>Più chiara (consigliata)</option><option value="1.25">Molto più chiara</option></select></div>
 <div class="row"><label>Poco inchiostro</label><label class="sw"><input type="checkbox" id="prInk"><span></span></label></div>
-<p class="hint">Scala 1 quadretto = 25,4 mm. Fogli A4, 7×10 quadretti, con segni di taglio, sigla del foglio e una piccola sovrapposizione a destra e in basso. Stampa al 100%, senza «adatta alla pagina».</p></div>
+<p class="hint">Scala 1 quadretto = 25,4 mm (tranne il promemoria). A4 = 7×10 quadretti, A3 = 11×15, con segni di taglio, sigla del foglio e una piccola sovrapposizione a destra e in basso. Stampa al 100%, senza «adatta alla pagina».</p></div>
 <button class="btn pri" id="prGo" style="width:100%;padding:12px">Scarica PDF (A4)</button></div>
 <div><div class="prev" id="prPrev"><div class="hint" style="padding:90px 0">Nessuna mappa selezionata.</div></div><p class="hint" id="prInfo"></p></div></div></section>
 
@@ -121,5 +135,5 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 <button class="btn" id="bExp">Esporta tutte le mappe</button> <label class="btn" style="display:inline-block">Importa da file<input type="file" id="bImp" accept=".json" multiple style="display:none"></label><p class="hint" id="spaceInfo"></p></div></section>
 </main>
 <div id="busy"><div class="bx"><div class="spin"></div><div class="serif" id="busyMsg" style="font-size:18px"></div><div class="bar2"><i id="busyBar"></i></div><div class="hint" style="margin-top:10px" id="busyNote">Sto lavorando: se la barra si ferma un attimo è normale, non si è bloccato nulla.</div><div class="hint" id="busyTime"></div></div></div>
-<script src="engine.js"></script><script src="floors.js"></script><script src="art.js"></script><script src="terrain.js"></script><script src="objs.js"></script><script src="art2.js"></script><script src="art3.js"></script><script src="art4.js"></script><script src="art5.js"></script><script src="art6.js"></script><script src="snap.js"></script><script src="art7.js"></script><script src="art8.js"></script><script src="art9.js"></script><script src="sel.js"></script><script src="art10.js"></script><script src="art11.js"></script><script src="art12.js"></script><script src="art13.js"></script><script src="scale.js"></script><script src="age.js"></script><script src="natura.js"></script><script src="art14.js"></script><script src="art15.js"></script><script src="art16.js"></script><script src="art17.js"></script><script src="art18.js"></script><script src="art19.js"></script><script src="art20.js"></script><script src="art21.js"></script><script src="muri.js"></script><script src="rupi.js"></script><script src="esterni.js"></script><script src="render.js"></script><script src="gen.js"></script><script src="gen2.js"></script><script src="gen3.js"></script><script src="pdf.js"></script><script src="miniature.js"></script><script src="app.js"></script><script src="editor.js"></script>
+<script src="engine.js"></script><script src="floors.js"></script><script src="art.js"></script><script src="terrain.js"></script><script src="objs.js"></script><script src="art2.js"></script><script src="art3.js"></script><script src="art4.js"></script><script src="art5.js"></script><script src="art6.js"></script><script src="snap.js"></script><script src="art7.js"></script><script src="art8.js"></script><script src="art9.js"></script><script src="sel.js"></script><script src="art10.js"></script><script src="art11.js"></script><script src="art12.js"></script><script src="art13.js"></script><script src="scale.js"></script><script src="age.js"></script><script src="natura.js"></script><script src="art14.js"></script><script src="art15.js"></script><script src="art16.js"></script><script src="art17.js"></script><script src="art18.js"></script><script src="art19.js"></script><script src="art20.js"></script><script src="art21.js"></script><script src="art24.js"></script><script src="art25.js"></script><script src="art26.js"></script><script src="art27.js"></script><script src="muri.js"></script><script src="rupi.js"></script><script src="esterni.js"></script><script src="render.js"></script><script src="gen.js"></script><script src="gen2.js"></script><script src="gen3.js"></script><script src="pdf.js"></script><script src="miniature.js"></script><script src="luoghi.js"></script><script src="app.js"></script><script src="editor.js"></script>
 </body></html>

@@ -53,20 +53,23 @@ const O=(t,l)=>[t,l.split(' ')];
 const OBJG={
  'Tavoli e sedie':[O('Tavoli','tavolo_tondo tavolo_lungo scrivania tavolo_cibo tavolo_studio tavolo_alchimista tavolo_irregolare tavolo_rotto'),O('Sedute','sedia sgabello b_trono panca')],
  'Letti e tappeti':[O('Letti','letto letto_singolo letto_doppio letto_baldacchino pagliericcio giaciglio_pelliccia'),O('Tappeti','tappeto tappeto_tondo tappeto_strappato')],
- 'Librerie e casse':[O('Librerie','libreria libreria_doppia scaffale'),O('Casse e botti','cassa casse_impilate baule botte barile barili_gruppo sacchi')],
+ 'Librerie e casse':[O('Librerie','libreria libreria_doppia scaffale'),O('Casse e botti','cassa casse_impilate baule botte barile barili_gruppo sacchi cassa_rotta baule_rotto')],
  'Fuoco e luce':[O('Fuoco','camino camino_grande falo fossa_fuoco'),O('Luci','braciere b_braciere torcia candela')],
- 'Scale e ponti':[O('Scale','scalini scala_dritta scala_gomito scala_spirale'),O('Ponti e grate','ponte ponte_assi grata')],
- 'Armi':[O('Rastrelliere','b_rack_spade b_rack_lance b_rack_mista')],
- 'Tombe e statue':[O('Tombe','sarcofago sarcofago_aperto sarcofago_scheletro sarcofago_mummia tomba_cavaliere lapide croce'),O('Statue e altari','statua_guerriero statua_alata altare altare_rituale')],
+ 'Scale e ponti':[O('Scale','scalini scala_dritta scala_gomito scala_spirale'),O('Ponti e grate','ponte ponte_assi ponte_pietra grata')],
+ 'Armi':[O('Rastrelliere','b_rack_spade b_rack_lance b_rack_mista rastrelliera_rotta')],
+ 'Tombe e statue':[O('Tombe','sarcofago sarcofago_aperto sarcofago_scheletro sarcofago_mummia tomba_cavaliere lapide croce'),O('Statue e altari','statua_guerriero statua_alata altare altare_rituale'),O('Cadaveri','cadavere cadavere_sangue cadavere_fianco cadavere_scheletro cadavere_telo')],
  'Tesori e magia':[O('Tesori','tesoro oro_mucchio oro_gemme b_monete scrigno_aperto scrigno_ferro b_baule_chiuso b_baule_aperto'),O('Magia','rune_lastra rune_riga rune_cerchio pietra_runica cerchio_magico cerchio_stella portale cristalli_viola cristalli_blu cristalli_verdi')],
  'Acqua e fosse':[O('Acqua','fontana vasca_tonda pozzo'),O('Fosse','fossa_pietra fossa_lava')],
  'Rovine':[O('Colonne e macerie','colonna b_colonna colonna_caduta macerie muro_pilastri')],
- 'Piccoli oggetti':[O('In tavola','boccale piatto'),O('Vari','libro pila_libri pozioni ossa ragnatela roccia_candela')],
+ 'Piccoli oggetti':[O('In tavola','boccale piatto'),O('Vari','libro pila_libri pozioni ossa ragnatela roccia_candela'),O('Ampolle','ampolla_rossa ampolla_blu ampolla_verde ampolla_viola'),O('Topi','topo topi')],
  'Accampamento':[O('Accampamento','tenda falo carro pozzo fieno mangiatoia panca tronco')],
  'Natura':[O('Piante','albero cespuglio tronco canneto'),O('Rocce','roccia')],
  'Titolo e bussola':[O('Decorazioni','titolo bussola')]};
-const DOORG=[O('Porte','porta porta_ferro porta_pietra porta_doppia portone saracinesca'),O('Passaggi','arco finestra botola'),O('Segrete','porta_segreta')];
+const DOORG=[O('Porte','porta porta_ferro porta_pietra porta_doppia portone saracinesca'),O('Passaggi','arco finestra botola'),O('Segrete','porta_segreta'),O('Porte aperte','porta_aperta porta_ferro_aperta porta_pietra_aperta porta_doppia_aperta portone_aperta saracinesca_aperta porta_segreta_aperta botola_aperta')];
 { const seen=new Set([...Object.values(OBJG).flat(),...DOORG].flatMap(g=>g[1])); const extra=Object.keys(OBJ).filter(k=>!seen.has(k)&&OBJ[k].cat!=='_nascosto'); if(extra.length)OBJG['Altro']=[['Altro',extra]]; }
+const az=(a,b)=>a.localeCompare(b,'it',{sensitivity:'base'});
+const azCat=names=>[...names].sort((a,b)=>((a==='Altro'||a==='Tutti gli arredi')-(b==='Altro'||b==='Tutti gli arredi'))||az(a,b));
+const azG=groups=>[...groups].sort((a,b)=>az(a[0],b[0]));
 const STEPS_IN=[['muri','Muri'],['pav','Pavimenti'],['porte','Porte e finestre'],['arredi','Arredi'],['aspetto','Luce e aspetto']];
 const STEPS_OUT=[['terreno','Terreno'],['acqua','Acqua e rupi'],['natura','Natura'],['oggetti','Oggetti e muri'],['aspetto','Luce e aspetto']];
 const stepsOf=()=>ed.map.kind==='building'?STEPS_IN:STEPS_OUT;
@@ -78,14 +81,14 @@ function objThumb(type){ if(THUMBS[type])return THUMBS[type]; const o=Object.ass
 function thumbRun(){ if(thumbT)return; thumbT=true; setTimeout(()=>{ thumbT=false; const t0=Date.now(); while(thumbQ.length&&Date.now()-t0<60){ const [img,type]=thumbQ.shift(); if(img.isConnected)img.src=objThumb(type); } if(thumbQ.length)thumbRun(); },10); }
 function help(html){ const d=el('div','help'); d.innerHTML=html; $('#panel').appendChild(d); }
 function head(t){ $('#panel').appendChild(el('h4','',t)); }
-function cards(list,cls){ const g=el('div','cards'+(cls?' '+cls:'')); for(const c of list){ const b=el('button','card2'+(c.obj?' o':'')+(c.on?' on':'')); const i=el('img'); i.alt=''; if(c.obj){ if(THUMBS[c.obj])i.src=THUMBS[c.obj]; else thumbQ.push([i,c.obj]); } else i.src=MINI[c.img]; b.append(i,el('span','',c.label)); b.dataset.key=c.key; b.onclick=c.click; g.appendChild(b); } $('#panel').appendChild(g); thumbRun(); }
+function cards(list,cls){ list=[...list].sort((a,b)=>az(a.label,b.label)); const g=el('div','cards'+(cls?' '+cls:'')); for(const c of list){ const b=el('button','card2'+(c.obj?' o':'')+(c.on?' on':'')); const i=el('img'); i.alt=''; if(c.obj){ if(THUMBS[c.obj])i.src=THUMBS[c.obj]; else thumbQ.push([i,c.obj]); } else i.src=MINI[c.img]; b.append(i,el('span','',c.label)); b.dataset.key=c.key; b.onclick=c.click; g.appendChild(b); } $('#panel').appendChild(g); thumbRun(); }
 function pickBar(names,cur,cb,wide){ const d=el('div','pick'+(wide?' wide':'')); for(const n of names){ const b=el('button',n===cur?'on':'',n); b.onclick=()=>cb(n); d.appendChild(b); } $('#panel').appendChild(d); }
 const isOn=(tool,item)=>ed.tool===tool&&ed.item===item;
 function choose(tool,item,label){ ed.tool=tool; ed.item=item; ed.label=label; ed.sel=null; edProps(); renderPanel(); toolInfo(); drawOv(); }
-const matCards=(groups,prefix,tool)=>{ for(const [t,l] of groups){ head(t); cards(l.map(([k,n])=>({key:k,img:prefix+k,label:n,on:isOn(tool,k),click:()=>choose(tool,k,n)}))); } };
+const matCards=(groups,prefix,tool)=>{ for(const [t,l] of azG(groups)){ head(t); cards(l.map(([k,n])=>({key:k,img:prefix+k,label:n,on:isOn(tool,k),click:()=>choose(tool,k,n)}))); } };
 function objCards(keys){ cards(keys.filter(k=>OBJ[k]).map(k=>({key:k,obj:k,label:OBJ[k].n,on:isOn('place',k),click:()=>choose('place',k,OBJ[k].n)}))); }
-function objGroups(groups){ for(const [t,keys] of groups){ if(!keys.some(k=>OBJ[k]))continue; head(t); objCards(keys); } }
-function soilCards(){ const cur=ed.map.opts.erba||'verde'; for(const [t,l] of SOILG){ if(t==='Sfondo da dungeon'&&ed.map.kind!=='building')continue; head(t); cards(l.map(([k,n])=>({key:k,img:'s_'+k,label:n,on:cur===k,click:async()=>{ if(cur===k)return; pushUndo(); ed.map.opts.erba=k; await rebuildUnder(); renderPanel(); }}))); } }
+function objGroups(groups){ for(const [t,keys] of azG(groups)){ if(!keys.some(k=>OBJ[k]))continue; head(t); objCards(keys); } }
+function soilCards(){ const cur=ed.map.opts.erba||'verde'; for(const [t,l] of azG(SOILG)){ if(t==='Sfondo da dungeon'&&ed.map.kind!=='building')continue; head(t); cards(l.map(([k,n])=>({key:k,img:'s_'+k,label:n,on:cur===k,click:async()=>{ if(cur===k)return; pushUndo(); ed.map.opts.erba=k; await rebuildUnder(); renderPanel(); }}))); } }
 function patchCards(){ matCards(PATCHG,'p_','patch'); }
 function trailCards(){ head('Sentieri'); cards(TRAILS.map(([k,n])=>({key:k,img:'p_'+k,label:n,on:isOn('trail',k),click:()=>choose('trail',k,n)}))); }
 function waterCards(){ const W=(t,tool,l)=>{ head(t); cards(l.map(([k,n,img])=>({key:k,img,label:n,on:isOn(tool,k),click:()=>choose(tool,k,n)}))); };
@@ -100,17 +103,17 @@ const PANEL={
     pickBar(['Dentro le stanze','All’aperto'],cur,n=>{ ed.sub.pav=n; renderPanel(); },true);
     if(cur==='Dentro le stanze')matCards(FLOORG,'f_','floor'); else { const t=ed.sub.out||'Suolo'; pickBar(['Suolo','Chiazze','Sentieri','Acqua e rupi'],t,n=>{ ed.sub.out=n; renderPanel(); }); ({'Suolo':soilCards,'Chiazze':patchCards,'Sentieri':trailCards,'Acqua e rupi':waterCards})[t](); } },
   porte(){ help('Scegli, poi <b>clicca su un muro</b>: la porta si mette da sola nel verso giusto.'); objGroups(DOORG); },
-  arredi(){ help(PLACE); searchBox(); if(searchResults())return; const names=Object.keys(OBJG); const cur=ed.sub.arr||names[0]; pickBar(names,cur,n=>{ ed.sub.arr=n; renderPanel(); }); objGroups(OBJG[cur]); },
+  arredi(){ help(PLACE); searchBox(); if(searchResults())return; const names=azCat(Object.keys(OBJG)); const cur=ed.sub.arr||names[0]; pickBar(names,cur,n=>{ ed.sub.arr=n; renderPanel(); }); objGroups(OBJG[cur]); },
   terreno(){ const t=ed.sub.ter||'Suolo'; help(t==='Suolo'?'Un <b>clic</b> cambia il suolo di tutta la mappa.':t==='Chiazze'?'Scegli, poi <b>trascina</b> per dipingere.':'Scegli, poi <b>trascina</b> per tracciare la strada.');
     pickBar(['Suolo','Chiazze','Sentieri'],t,n=>{ ed.sub.ter=n; renderPanel(); },true); ({'Suolo':soilCards,'Chiazze':patchCards,'Sentieri':trailCards})[t](); },
   acqua(){ help('Scegli, poi <b>trascina</b>: per un fiume o una rupe segui il percorso, per un lago allarga l’ovale.'); waterCards(); },
   natura(){ help(PLACE); searchBox(); if(searchResults())return; objGroups(OBJG['Natura']); },
-  oggetti(){ const names=['Accampamento','Rovine e tombe','Muri e recinti','Porte','Fuoco e luce','Librerie e casse','Tesori e magia','Tutti gli arredi']; const cur=ed.sub.ogg||names[0];
+  oggetti(){ const names=azCat(['Accampamento','Rovine e tombe','Muri e recinti','Porte','Fuoco e luce','Librerie e casse','Tesori e magia','Tutti gli arredi']); const cur=ed.sub.ogg||names[0];
     help(cur==='Muri e recinti'?'Scegli un materiale, poi <b>trascina</b> sulla mappa.':PLACE); searchBox(); if(searchResults())return; pickBar(names,cur,n=>{ ed.sub.ogg=n; renderPanel(); });
     if(cur==='Muri e recinti'){ wallPanel(); head('Pavimento (clicca dentro il recinto)'); cards(FLOORG.flatMap(g=>g[1]).map(([k,n])=>({key:k,img:'f_'+k,label:n,on:isOn('floor',k),click:()=>choose('floor',k,n)}))); }
     else if(cur==='Porte')objGroups(DOORG);
     else if(cur==='Rovine e tombe')objGroups([...OBJG['Rovine'],...OBJG['Tombe e statue']]);
-    else if(cur==='Tutti gli arredi'){ const t=ed.sub.all||'Tavoli e sedie'; head('Categoria'); pickBar(Object.keys(OBJG),t,n=>{ ed.sub.all=n; renderPanel(); }); objGroups(OBJG[t]); }
+    else if(cur==='Tutti gli arredi'){ const t=ed.sub.all||azCat(Object.keys(OBJG))[0]; head('Categoria'); pickBar(azCat(Object.keys(OBJG)),t,n=>{ ed.sub.all=n; renderPanel(); }); objGroups(OBJG[t]); }
     else objGroups(OBJG[cur]); },
   aspetto(){ help('Come si vede la mappa. Puoi cambiare quando vuoi: muri e oggetti restano dove sono.');
     const segm=(opts,cur,cb)=>{ const d=el('div','seg'); for(const [v,n] of opts){ const b=el('button',v===cur?'on':'',n); b.onclick=()=>{ cb(v); renderPanel(); }; d.appendChild(b); } $('#panel').appendChild(d); };
@@ -204,8 +207,8 @@ function pointerEnd(){ if(!ed||!ed.drag)return; const d=ed.drag; ed.drag=null;
 ovEl.addEventListener('pointerup',pointerEnd); ovEl.addEventListener('pointercancel',pointerEnd);
 
 /* ---- oggetto scelto ---- */
-function mkObj(type){ const d={id:Date.now()+Math.floor(Math.random()*999),type,rot:0,s:1,seed:Math.floor(Math.random()*1e6)+1};
-  if(type==='albero'){d.r=50;d.pal='verde';} if(type==='cespuglio'){d.r=26;} if(type==='roccia'){d.r=18;} if(type==='tavolo_lungo'){d.len=3;} if(type==='ponte'){d.len=200;d.wid=58;} if(OBJ[type].canOpen&&type!=='botola'){d.len=({porta_doppia:92,portone:92}[type])||44;d.T=19;} if(type==='finestra'){d.len=30;d.T=19;} if(type==='arco'){d.len=44;d.T=21;} if(type==='titolo'){d.text=ed.map.name;} return d; }
+function mkObj(type){ if(OBJ[type]&&OBJ[type].base)return Object.assign(mkObj(OBJ[type].base),{open:true}); const d={id:Date.now()+Math.floor(Math.random()*999),type,rot:0,s:1,seed:Math.floor(Math.random()*1e6)+1};
+  if(type==='albero'){d.r=50;d.pal='verde';} if(type==='cespuglio'){d.r=26;} if(type==='roccia'){d.r=18;} if(type==='tavolo_lungo'){d.len=3;} if(type==='ponte'){d.len=200;d.wid=58;} if(type==='ponte_pietra'){d.len=200;d.wid=68;} if(OBJ[type].canOpen&&type!=='botola'){d.len=({porta_doppia:92,portone:92}[type])||44;d.T=19;} if(type==='finestra'){d.len=30;d.T=19;} if(type==='arco'){d.len=44;d.T=21;} if(type==='titolo'){d.text=ed.map.name;} return d; }
 function selObj(){ return ed&&ed.sel?ed.map.objects.find(q=>q.id===ed.sel):null; }
 function posBar(){ const bar=$('#objBar'),o=selObj(); if(!o||(ed.drag&&ed.drag.o&&ed.drag.moved)){ bar.style.display='none'; return; } bar.style.display='block';
   const [ex,ey]=OBJ[o.type].ext(o); const r=Math.max(ex,ey)*(o.s||1); const z=ed.zoom; const W=ed.map.w*S*z,H=ed.map.h*S*z,bw=bar.offsetWidth,bh=bar.offsetHeight;
@@ -219,6 +222,8 @@ function edProps(){ const o=selObj(),P=$('#props'),B=$('#propBtns'); if(!o){ pos
   add('⟲',()=>act(o=>o.rot=((o.rot||0)-15+360)%360),'Gira a sinistra'); add('⟳',()=>act(o=>o.rot=((o.rot||0)+15)%360),'Gira a destra'); add('90°',()=>act(o=>o.rot=((o.rot||0)+90)%360),'Gira di un quarto');
   add('Piccolo −',()=>act(o=>o.s=Math.max(.3,(o.s||1)/1.1))); add('Grande +',()=>act(o=>o.s=Math.min(4,(o.s||1)*1.1)));
   if(OBJ[o.type].canOpen){ add(o.open?'Chiudi':'Apri',()=>act(o=>o.open=!o.open)); if(o.type!=='botola')add('Gira apertura',()=>act(o=>o.flip=!o.flip)); }
+  if(OBJ[o.type].breaks)add('Rompi',()=>act(o=>{ o.was=o.type; o.type=OBJ[o.type].breaks; }));
+  if(o.was&&OBJ[o.was]&&OBJ[o.was].breaks===o.type)add('Ripara',()=>act(o=>{ o.type=o.was; delete o.was; }));
   add('Duplica',dup); add('Elimina',del);
   if(o.type==='albero'){ const s=el('select'); for(const k of Object.keys(TREE_PAL).filter(k=>k!=='cespuglio')){ const op=el('option','',k); op.value=k; s.appendChild(op); } s.value=o.pal||'verde'; s.onchange=()=>{ pushUndo(); o.pal=s.value; edPaint(); }; B.appendChild(s); }
   if(o.type==='titolo'){ const mk=(ph,key,def)=>{ const i=el('input'); i.type='text'; i.placeholder=ph; i.style.cssText='width:100%;margin-top:4px'; i.value=o[key]===undefined?def:o[key]; i.oninput=()=>{ o[key]=i.value; ed.dirty=true; edPaint(); }; i.onchange=()=>pushUndo(); B.appendChild(i); };
@@ -227,7 +232,8 @@ function edProps(){ const o=selObj(),P=$('#props'),B=$('#propBtns'); if(!o){ pos
     sel(Object.entries(TITLE_FONTS).map(([v,f])=>[v,f.n]),'font','classico'); sel([['rotolo','Pergamena arrotolata'],['strappata','Pergamena strappata']],'pg','rotolo');
     add('Più largo',()=>act(o=>o.w=Math.min(900,(o.w||320)+40))); add('Più stretto',()=>act(o=>o.w=Math.max(160,(o.w||320)-40))); add('Lettere +',()=>act(o=>o.fs=Math.min(1.8,(o.fs||1)*1.1))); add('Lettere −',()=>act(o=>o.fs=Math.max(.5,(o.fs||1)/1.1)));
     add('In alto',()=>act(o=>{ o.x=ed.map.w/2; o.y=1.3*(o.s||1); })); add('In basso',()=>act(o=>{ o.x=ed.map.w/2; o.y=ed.map.h-1.3*(o.s||1); })); add('Al centro',()=>act(o=>{ o.x=ed.map.w/2; })); }
-  if(o.type==='tavolo_lungo'||o.type==='ponte'){ add('Più lungo',()=>act(o=>{o.len=(o.len||3)+(o.type==='ponte'?20:1);})); add('Più corto',()=>act(o=>{o.len=Math.max(o.type==='ponte'?80:2,(o.len||3)-(o.type==='ponte'?20:1));})); }
+  const br=o.type==='ponte'||o.type==='ponte_pietra';
+  if(o.type==='tavolo_lungo'||br){ add('Più lungo',()=>act(o=>{o.len=(o.len||(br?200:3))+(br?20:1);})); add('Più corto',()=>act(o=>{o.len=Math.max(br?80:2,(o.len||(br?200:3))-(br?20:1));})); }
   posBar(); }
 function act(f){ const o=selObj(); if(!o)return; pushUndo(); f(o); }
 function dup(){ const o=selObj(); if(!o)return; pushUndo(); const c=Object.assign({},o,{id:Date.now()+Math.floor(Math.random()*999),x:o.x+.5,y:o.y+.5,seed:Math.floor(Math.random()*1e6)+1}); ed.map.objects.push(c); ed.sel=c.id; }

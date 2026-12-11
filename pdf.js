@@ -27,16 +27,17 @@ PDFDoc.prototype.build=function(){
   const out=new Uint8Array(len); let o=0; for(const c of chunks){ out.set(c,o); o+=c.length; } return new Blob([out],{type:'application/pdf'}); };
 const canvasJpeg=(cv,q=.88)=>new Promise(res=>cv.toBlob(async b=>res(new Uint8Array(await b.arrayBuffer())),'image/jpeg',q));
 
-/* Stampa a tessere: 1 quadretto = 25.4 mm, A4, 7x10 quadretti */
+/* Stampa a tessere: 1 quadretto = 25.4 mm. A4 = 7x10 quadretti, A3 = 11x15 */
 const SQ=25.4;
-function planSheets(w,h,orient){
-  const opt=(cw,ch)=>({cw,ch,cols:Math.ceil(w/cw),rows:Math.ceil(h/ch),land:cw>ch});
-  const P=opt(7,10),L=opt(10,7); if(orient==='portrait')return P; if(orient==='landscape')return L;
+const PAPER={A4:{w:210,h:297,cw:7,ch:10},A3:{w:297,h:420,cw:11,ch:15}};
+function planSheets(w,h,orient,fmt='A4'){ const P_=PAPER[fmt]||PAPER.A4;
+  const opt=(cw,ch)=>({cw,ch,cols:Math.ceil(w/cw),rows:Math.ceil(h/ch),land:cw>ch,fmt});
+  const P=opt(P_.cw,P_.ch),L=opt(P_.ch,P_.cw); if(orient==='portrait')return P; if(orient==='landscape')return L;
   const np=P.cols*P.rows,nl=L.cols*L.rows; return nl<np?L:P; }
 async function buildMapPdf(big,k,map,plan,o={}){
   // big: canvas completo (risoluzione S*k px per quadretto)
-  const doc=new PDFDoc(); const cell=S*k; const ov=.25; const PW=plan.land?297:210,PH=plan.land?210:297;
-  const mx=(PW-plan.cw*SQ)/2,my=(PH-plan.ch*SQ)/2;
+  const doc=new PDFDoc(); const cell=S*k; const ov=.25; const pp=PAPER[plan.fmt]||PAPER.A4; const PW=plan.land?pp.h:pp.w,PH=plan.land?pp.w:pp.h; const one=plan.cols===1&&plan.rows===1;
+  const mx=(PW-(one?map.w:plan.cw)*SQ)/2,my=(PH-(one?map.h:plan.ch)*SQ)/2;
   for(let r=0;r<plan.rows;r++)for(let c=0;c<plan.cols;c++){
     const sx=c*plan.cw,sy=r*plan.ch; const cwq=Math.min(plan.cw,map.w-sx),chq=Math.min(plan.ch,map.h-sy);
     const ex=Math.min(map.w,sx+cwq+(sx+cwq<map.w?ov:0))-sx, ey=Math.min(map.h,sy+chq+(sy+chq<map.h?ov:0))-sy;
@@ -51,3 +52,10 @@ async function buildMapPdf(big,k,map,plan,o={}){
     doc.text(pg,`${String.fromCharCode(65+c)}${r+1}`,mx,my-4,11); doc.text(pg,`${map.name} - foglio ${String.fromCharCode(65+c)}${r+1} di ${String.fromCharCode(64+plan.cols)}${plan.rows}  -  scala 1 quadretto = 1 pollice (25,4 mm)  -  stampare al 100%`,mx+14,my-4,7,.35);
     if(o.prog)o.prog((r*plan.cols+c+1)/(plan.rows*plan.cols)); await tick(); }
   return doc.build(); }
+
+/* promemoria: tutta la mappa in piccolo su un solo foglio */
+function planMemo(w,h,fmt){ const pp=PAPER[fmt]||PAPER.A4; const land=w>h; const PW=land?pp.h:pp.w,PH=land?pp.w:pp.h; const sq=Math.min((PW-16)/w,(PH-24)/h,SQ); return {PW,PH,sq,k:Math.max(1.5,Math.min(3,sq/25.4*200/48))}; }
+async function buildMemoPdf(big,map,m,o={}){ const doc=new PDFDoc(); const t=document.createElement('canvas'); t.width=big.width; t.height=big.height; const x=t.getContext('2d');
+  { const f=[]; if(o.bright&&o.bright!==1)f.push('brightness('+o.bright+')'); if(o.lowInk)f.push('grayscale(1) brightness(1.28) contrast(.78)'); x.filter=f.join(' ')||'none'; } x.drawImage(big,0,0);
+  const pg=doc.addPage(m.PW,m.PH),w=map.w*m.sq,h=map.h*m.sq,mx=(m.PW-w)/2,my=(m.PH-h)/2+3; doc.image(pg,await canvasJpeg(t),t.width,t.height,mx,my,w,h);
+  doc.text(pg,`${map.name} - promemoria - ${map.w} x ${map.h} quadretti`,mx,my-3,10); return doc.build(); }

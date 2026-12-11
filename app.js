@@ -30,43 +30,88 @@ function renderArchive(){
     B('Elimina',()=>{ if(confirm('Eliminare «'+m.name+'»? Non si può annullare.')){ const all=LSget(); delete all[m.id]; LSset(all); localStorage.removeItem('mdg_th_'+m.id); renderArchive(); } });
     t.querySelector('.th').onclick=()=>openEditor(m); g.appendChild(t); } }
 
-/* ---------- nuova mappa ---------- */
-const nm={kind:'outdoor',preset:'radura',w:30,h:22,light:'day',opts:{},seed:1,map:null,inited:false};
-const TOG_OUT=[['fiume','Fiume'],['ponte','Ponte sul fiume'],['lago','Lago'],['sentiero','Sentiero'],['strada','Strada larga'],['rovine','Rovine'],['falo','Falò e tronchi'],['casse','Casse e botti al falò'],['pozzo','Pozzo'],['carro','Carro rovesciato'],['massi','Rocce'],['rupi','Rupi (dislivelli di roccia)'],['erbaalta','Chiazze di erba alta'],['ghiaia','Pietrisco e macerie'],['sabbia','Sabbia sulla riva del lago'],['fiori','Cespugli con fiori'],['autunno','Foglie autunnali'],['tende','Tende e panche attorno al falò'],['palude','Palude'],['cimitero','Cimitero recintato'],['campi','Campi coltivati'],['fieno','Balle di fieno'],['segnaDif','Icone sul terreno difficile']];
-const TOG_TIPO={dungeon:[['lava','Pozze di lava']],cripta:[['lava','Pozze di lava']],grotta:[['lava','Pozze di lava'],['falo','Falò'],['segnaDif','Icone sul terreno difficile']]};
-const TOG_BLD=[['pozzo','Pozzo'],['falo','Falò fuori'],['carro','Carro rovesciato'],['fiori','Cespugli con fiori'],['autunno','Foglie autunnali']];
-function initNew(){ nm.inited=true; seg($('#kindSeg'),b=>{ nm.kind=b.dataset.k; nm.preset=null; nm.w=nm.kind==='building'?30:30; nm.h=22; nm.map=null; applyPreset(); drawForm(); });
-  seg($('#lightSeg'),b=>{ nm.light=b.dataset.l; if(nm.map){ nm.map.light=nm.light; showPreview(); } });
-  $('#sw').oninput=e=>{ nm.w=+e.target.value; $('#swv').textContent=nm.w+' quadretti'; }; $('#sh').oninput=e=>{ nm.h=+e.target.value; $('#shv').textContent=nm.h+' quadretti'; };
-  $('#bGen').onclick=()=>{ nm.seed=Math.floor(Math.random()*1e6)+1; doGen(false); }; $('#bVar').onclick=()=>{ nm.seed=Math.floor(Math.random()*1e6)+1; doGen(false); };
-  $('#bKeep').onclick=()=>{ nm.seed=Math.floor(Math.random()*1e6)+1; doGen(true); };
+/* ---------- nuova mappa, a passi ---------- */
+const nm={kind:'outdoor',preset:null,w:28,h:20,custom:false,light:'day',opts:{},map:null,seed:1,step:0,hist:[],inited:false};
+const SIZES=[['Piccola',14,20],['Media',28,20],['Grande',35,30]];
+const SOILN=[['verde','Erba verde'],['rigogliosa','Erba rigogliosa'],['secca','Erba secca'],['autunno','Autunno'],['terra','Terra battuta'],['sabbia','Sabbia'],['neve','Neve'],['vulcano','Vulcano'],['roccia','Roccia scura']];
+const MURIN=[['pietra','Pietra'],['pietra_sottile','Pietra sottile'],['pietra_spessa','Da castello'],['mattoni','Mattoni'],['intonaco','Intonaco'],['legno','Legno']];
+const PAVN={lastre:'Lastre grigie',marmo:'Marmo',rossa:'Pietra rossa',umida:'Pietra umida',scacchi:'Scacchiera',losanghe:'Mosaico',rilievi:'Rilievi',basalto:'Basalto',wood:'Assi di legno',dirt:'Terra'};
+/* figure: m = miniatura di materiale, o = oggetto */
+const COSE_OUT=[['Acqua e rupi',[['fiume','Fiume',{m:'w_fiume'}],['ponte','Ponte sul fiume',{o:'ponte'}],['lago','Lago',{m:'w_lago'}],['sabbia','Spiaggia sul lago',{m:'p_sand'}],['palude','Palude',{m:'p_swamp'}],['rupi','Rupi',{m:'w_rupe'}]]],
+  ['Strade',[['sentiero','Sentiero',{m:'p_sentiero'}],['strada','Strada larga',{m:'p_strada'}]]],
+  ['Accampamento',[['falo','Falò e tronchi',{o:'falo'}],['casse','Casse al falò',{o:'cassa'}],['tende','Tende e panche',{o:'tenda'}],['carro','Carro rovesciato',{o:'carro'}],['pozzo','Pozzo',{o:'pozzo'}]]],
+  ['Luoghi',[['rovine','Rovine',{o:'colonna_caduta'}],['cimitero','Cimitero',{o:'lapide'}],['campi','Campi coltivati',{m:'p_field'}],['fieno','Balle di fieno',{o:'fieno'}]]],
+  ['Natura',[['massi','Rocce',{o:'roccia'}],['erbaalta','Erba alta',{m:'p_tall'}],['ghiaia','Pietrisco',{m:'p_rubble'}],['fiori','Fiori',{o:'cespuglio'}],['autunno','Foglie',{m:'p_leaves'}]]],
+  ['Per giocare',[['segnaDif','Icone terreno difficile',{i:'⚠️'}]]]];
+const COSE_TIPO={dungeon:[['Pericoli',[['lava','Pozze di lava',{m:'w_lava'}]]]],cripta:[['Pericoli',[['lava','Pozze di lava',{m:'w_lava'}]]]],
+  grotta:[['Dentro la grotta',[['lava','Pozze di lava',{m:'w_lava'}],['falo','Falò',{o:'falo'}],['segnaDif','Icone terreno difficile',{i:'⚠️'}]]]]};
+const COSE_BLD=[['Fuori dall\'edificio',[['pozzo','Pozzo',{o:'pozzo'}],['falo','Falò',{o:'falo'}],['carro','Carro rovesciato',{o:'carro'}],['fiori','Fiori',{o:'cespuglio'}],['autunno','Foglie',{m:'p_leaves'}]]]];
+const nmList=()=>nm.kind==='outdoor'?PRESETS.outdoor:PRESETS.building;
+const nmTipo=()=>nm.kind==='building'&&nm.preset?(PRESETS.building[nm.preset]||{}).tipo:null;
+const nmSotto=()=>['dungeon','cripta','grotta'].includes(nmTipo());
+const nmSteps=()=>['Dove','Grandezza',nm.kind==='outdoor'?'Terreno':'Muri e suolo','Cosa c\'è','Atmosfera'];
+const sheetsTxt=(w,h)=>{ const p=planSheets(w,h,'auto','A4'),n=p.cols*p.rows; return n+(n===1?' foglio A4':' fogli A4'); };
+function applyPreset(){ if(!nm.preset){ nm.opts={}; return; } const keep=nm.opts.usura;
+  if(nm.kind==='outdoor')nm.opts=Object.assign({ponte:true,cespugli:true,segnaDif:true},PRESETS.outdoor[nm.preset].o); else nm.opts={stanze:PRESETS.building[nm.preset].stanze,alberi:.4,cespugli:true,muri:PRESETS.building[nm.preset].muri||'pietra',pavimento:'auto'};
+  if(keep!=null)nm.opts.usura=keep; }
+function initNew(){ nm.inited=true;
+  $('#bBack').onclick=()=>goStep(nm.step-1);
+  $('#bNext').onclick=()=>{ if(nm.step<4)goStep(nm.step+1); else newVariant(false); };
+  $('#bGen').onclick=()=>newVariant(false); $('#bVar').onclick=()=>newVariant(false); $('#bKeep').onclick=()=>newVariant(true);
+  $('#bPrevVar').onclick=prevVariant;
+  $('#nmName').oninput=e=>{ if(nm.map)nm.map.name=e.target.value||(PRESETS[nm.map.kind==='building'?'building':'outdoor'][nm.map.preset]||{}).n||'Mappa'; };
   $('#bOpen').onclick=()=>{ if(!nm.map)return; nm.map.name=$('#nmName').value||nm.map.name; saveMap(nm.map,$('#prev canvas')); openEditor(nm.map); };
-  $('#bSaveNew').onclick=()=>{ if(!nm.map)return; nm.map.name=$('#nmName').value||nm.map.name; const pc=$('#prev canvas'); if(saveMap(nm.map,pc)){ const b=$('#bSaveNew'); b.textContent='Salvata ✓'; setTimeout(()=>b.textContent='Salva senza aprire',1500); } };
-  applyPreset(); drawForm(); }
-function resetNew(){ nm.kind='outdoor'; nm.preset=null; nm.w=30; nm.h=22; nm.light='day'; nm.opts={}; nm.map=null; nm.seed=1; $('#nmName').value=''; $('#prev').innerHTML='<div class="hint" style="padding:90px 0">Scegli un luogo e premi «Genera».</div>'; $('#bOpen').disabled=true; $('#bSaveNew').disabled=true; drawForm(); }
-function applyPreset(){ if(!nm.preset){ nm.opts={}; return; } if(nm.kind==='outdoor'){ nm.opts=Object.assign({ponte:true,cespugli:true,segnaDif:true},PRESETS.outdoor[nm.preset].o); } else nm.opts={stanze:PRESETS.building[nm.preset].stanze,alberi:.4,cespugli:true,muri:PRESETS.building[nm.preset].muri||'pietra',pavimento:'auto'}; }
-function drawForm(){
-  const P=$('#presets'); P.innerHTML=''; const list=nm.kind==='outdoor'?PRESETS.outdoor:PRESETS.building;
-  for(const k in list){ const b=document.createElement('button'); b.className='chip'+(nm.preset===k?' on':''); b.textContent=list[k].n; b.onclick=()=>{ nm.preset=k; applyPreset(); drawForm(); }; P.appendChild(b); }
-  $('#sw').value=nm.w; $('#sh').value=nm.h; $('#swv').textContent=nm.w+' quadretti'; $('#shv').textContent=nm.h+' quadretti'; setSeg($('#kindSeg'),'k',nm.kind); setSeg($('#lightSeg'),'l',nm.light);
-  $('#bGen').disabled=!nm.preset; $('#bVar').disabled=!nm.preset; const T=$('#toggles'); T.innerHTML=''; if(!nm.preset){ T.innerHTML='<p class="hint">Scegli prima un luogo qui sopra: poi compaiono le opzioni.</p>'; $('#bKeep').style.display='none'; $('#nmName').placeholder='Nome mappa'; return; } const tipo=nm.kind==='building'?(PRESETS.building[nm.preset]||{}).tipo:null; const tg=nm.kind==='outdoor'?TOG_OUT:(TOG_TIPO[tipo]||TOG_BLD); const sotto=tipo==='dungeon'||tipo==='cripta'||tipo==='grotta';
-  const slider=(lab,key,min,max,step,def,fmt)=>{ const r=document.createElement('div'); r.className='row'; r.innerHTML=`<label>${lab}</label><input type="range" min="${min}" max="${max}" step="${step}"><span class="v"></span>`; const i=r.querySelector('input'),v=r.querySelector('.v'); i.value=nm.opts[key]??def; v.textContent=fmt(+i.value); i.oninput=()=>{ nm.opts[key]=+i.value; v.textContent=fmt(+i.value); }; T.appendChild(r); };
-  const sel=(lab,key,opts,def)=>{ const r=document.createElement('div'); r.className='row'; r.innerHTML=`<label>${lab}</label><select style="flex:1.4"></select>`; const s=r.querySelector('select'); for(const [v,l] of opts){ const op=document.createElement('option'); op.value=v; op.textContent=l; s.appendChild(op); } s.value=nm.opts[key]||def; s.onchange=()=>{ nm.opts[key]=s.value; }; T.appendChild(r); };
-  sel('Usura','usura',[['0','Curato'],['1','Vissuto'],['2','Abbandonato']],'1');
-  if(nm.kind==='outdoor')sel('Terreno di base','erba',[['verde','Erba verde'],['rigogliosa','Erba rigogliosa'],['secca','Erba secca / steppa'],['autunno','Autunno'],['terra','Terra battuta'],['sabbia','Sabbia'],['neve','Neve'],['vulcano','Vulcano / cenere'],['roccia','Roccia scura']],'verde');
-  if(nm.kind==='building'&&tipo!=='grotta'){ sel('Muri','muri',[['pietra','Pietra'],['pietra_sottile','Pietra sottile'],['pietra_spessa','Pietra spessa (castello)'],['mattoni','Mattoni'],['intonaco','Intonacato'],['legno','Legno']],'pietra'); sel('Pavimento','pavimento',[['auto','Automatico'],...FLOORKINDS.filter(f=>f[0]!=='stone').map(f=>[f[0],f[1]])],'auto'); }
-  if(sotto)sel('Fuori dalle stanze','fuori',[['bianco','Bianco (consigliato per stampare)'],['grigio','Grigio scuro'],['nero','Nero']],'bianco');
-  if(nm.kind==='building'&&tipo!=='capanna'&&tipo!=='stalla'&&tipo!=='cappella')slider(sotto?(tipo==='grotta'?'Numero di caverne':'Numero di sale'):'Numero di stanze','stanze',1,sotto?10:7,1,4,v=>v);
-  if(nm.kind==='outdoor')slider('Zone fangose','fango',0,1,.05,.2,v=>v<.05?'nessuna':v<.35?'poche':v<.7?'diverse':'molte');
-  if(!sotto)slider('Quantità di alberi','alberi',0,1,.05,.5,v=>v<.12?'nessuno':v<.4?'pochi':v<.75?'medi':'molti');
-  for(const [k,l] of tg){ const r=document.createElement('div'); r.className='row'; r.innerHTML=`<label>${l}</label><label class="sw"><input type="checkbox"><span></span></label>`; const i=r.querySelector('input'); i.checked=!!nm.opts[k]; i.onchange=()=>{ nm.opts[k]=i.checked; }; T.appendChild(r); }
-  $('#bKeep').style.display=nm.kind==='outdoor'?'':'none';
-  $('#nmName').placeholder=(list[nm.preset]||{}).n||'Mappa'; }
-async function doGen(keep){
-  const list=nm.kind==='outdoor'?PRESETS.outdoor:PRESETS.building; const name=$('#nmName').value||(list[nm.preset].n);
-  const keepW=keep&&nm.map?nm.map.ground.water:null;
-  const m=generate({kind:nm.kind,preset:nm.preset,w:nm.w,h:nm.h,seed:nm.seed,opts:Object.assign({},nm.opts,{preset:nm.preset}),light:nm.light,name},keepW); m.light=nm.light; m.name=name; nm.map=m; await showPreview(); $('#bOpen').disabled=false; $('#bSaveNew').disabled=false; }
-async function showPreview(){ const m=nm.map; await busy('Disegno la mappa…',async p=>{ const cv=await renderMap(m,qualK(m),{prog:p,light:m.light}); const pv=$('#prev'); pv.innerHTML=''; pv.appendChild(cv); cv.style.width='100%'; cv.style.height='auto'; }); }
+  $('#bSaveNew').onclick=()=>{ if(!nm.map)return; nm.map.name=$('#nmName').value||nm.map.name; if(saveMap(nm.map,$('#prev canvas'))){ const b=$('#bSaveNew'); b.textContent='Salvata ✓'; setTimeout(()=>b.textContent='💾 Salva',1500); } }; }
+function resetNew(){ Object.assign(nm,{kind:'outdoor',preset:null,w:28,h:20,custom:false,light:'day',opts:{},map:null,seed:1,step:0,hist:[]}); $('#nmName').value=''; emptyPrev(); drawWizard(); }
+function goStep(i){ nm.step=Math.max(0,Math.min(4,i)); drawWizard(); $('#v-new').scrollTop=0; }
+function emptyPrev(){ $('#prev').innerHTML=nm.preset?`<img class="ex" src="${LUOGHI[nm.preset]||''}" alt=""><p class="hint">Questo è solo un esempio: premi «Genera» per creare la tua mappa.</p>`:'<div class="hint" style="padding:90px 0">Scegli un luogo.</div>'; }
+function drawWizard(){
+  const B=$('#wbody'); B.innerHTML=''; const names=nmSteps(); const st=$('#wsteps'); st.innerHTML='';
+  names.forEach((n,i)=>{ const b=el('button',i===nm.step?'on':''); b.append(el('b','',String(i+1)),el('span','',n)); b.disabled=i>0&&!nm.preset; b.onclick=()=>goStep(i); st.appendChild(b); });
+  const q=t=>B.appendChild(el('div','wq',t)), sub=t=>B.appendChild(el('div','wsub',t));
+  const big=(opts,cur,cb,cls)=>{ const d=el('div','wbig'+(cls?' '+cls:'')); for(const [v,l] of opts){ const b=el('button',v===cur?'on':'',l); b.onclick=()=>cb(v); d.appendChild(b); } B.appendChild(d); };
+  const grid=list=>{ const g=el('div','g3'); thumbQ=thumbQ.filter(x=>x[0].isConnected); for(const c of list){ const b=el('button','card2'+(c.o?' o':'')+(c.on?' on':'')); let i;
+      if(c.i){ i=el('div','ico',c.i); } else { i=el('img'); i.alt=''; if(c.o){ if(THUMBS[c.o])i.src=THUMBS[c.o]; else thumbQ.push([i,c.o]); } else i.src=c.src; }
+      b.append(i,el('span','',c.label)); b.onclick=c.click; g.appendChild(b); } B.appendChild(g); if(thumbQ.length)thumbRun(); };
+  const pick=(key,list,def,cur)=>grid(list.map(([v,l,src])=>({label:l,src,i:src?null:'✨',on:(nm.opts[key]??def)===v,click:()=>{ nm.opts[key]=v; drawWizard(); }})));
+  const stepper=(label,val,txt,min,max,cb)=>{ const d=el('div','wstep'); const m=el('button','','−'),p=el('button','','+'); m.onclick=()=>{ cb(Math.max(min,val-1)); drawWizard(); }; p.onclick=()=>{ cb(Math.min(max,val+1)); drawWizard(); }; d.append(el('span','',label),m,el('b','',txt),p); B.appendChild(d); };
+  const amount=(key,levels,def)=>{ const cur=nm.opts[key]??def; let best=levels[0]; for(const l of levels)if(Math.abs(l[0]-cur)<=Math.abs(best[0]-cur)+1e-9)best=l; big(levels,best[0],v=>{ nm.opts[key]=v; drawWizard(); },'three'); B.lastChild.style.gridTemplateColumns='repeat(4,1fr)'; };
+  const tipo=nmTipo(),sotto=nmSotto();
+  if(nm.step===0){ q('Dove si svolge la scena?');
+    big([['outdoor','🌲 All\'aperto'],['building','🏰 Al chiuso']],nm.kind,v=>{ if(v===nm.kind)return; nm.kind=v; nm.preset=null; nm.opts={}; if(!nm.map)emptyPrev(); drawWizard(); });
+    sub('Scegli il luogo'); grid(Object.entries(nmList()).map(([k,v])=>({label:v.n,src:LUOGHI[k],on:nm.preset===k,click:()=>{ nm.preset=k; applyPreset(); if(!nm.map)emptyPrev(); drawWizard(); }}))); }
+  else if(nm.step===1){ q('Quanto grande?'); const d=el('div','wsz'); const isSize=(w,h)=>!nm.custom&&nm.w===w&&nm.h===h;
+    for(const [n,w,h] of SIZES){ const b=el('button',isSize(w,h)?'on':''); b.append(el('div','',n),el('small','',w+' × '+h+' quadretti'),el('small','',sheetsTxt(w,h))); b.onclick=()=>{ nm.w=w; nm.h=h; nm.custom=false; drawWizard(); }; d.appendChild(b); }
+    const c=el('button',nm.custom?'on':''); c.append(el('div','','Su misura'),el('small','','scegli tu con − e +'),el('small','',nm.custom?sheetsTxt(nm.w,nm.h):' ')); c.onclick=()=>{ nm.custom=true; drawWizard(); }; d.appendChild(c); B.appendChild(d);
+    if(nm.custom){ stepper('Larghezza',nm.w,nm.w+' quadretti',14,42,v=>nm.w=v); stepper('Altezza',nm.h,nm.h+' quadretti',10,30,v=>nm.h=v); }
+    B.appendChild(el('p','hint','Un quadretto = 2,54 cm sul foglio = 1,5 m nel gioco.')); }
+  else if(nm.step===2){
+    if(nm.kind==='outdoor'){ q('Che terreno c\'è?'); pick('erba',SOILN.map(([k,n])=>[k,n,MINI['s_'+k]]),'verde'); }
+    else { q('Di cosa è fatto?');
+      if(tipo!=='grotta'){ sub('Muri'); pick('muri',MURIN.map(([k,n])=>[k,n,MINI['m_'+k]]),'pietra'); sub('Pavimento'); pick('pavimento',[['auto','Automatico',null],...FLOORKINDS.filter(f=>f[0]!=='stone').map(f=>[f[0],PAVN[f[0]]||f[1],MINI['f_'+f[0]]])],'auto'); }
+      if(sotto){ sub('Fuori dalle stanze'); pick('fuori',[['bianco','Bianco (per stampare)',MINI.s_bianco],['grigio','Grigio',MINI.s_grigio],['nero','Nero',MINI.s_nero]],'bianco'); } } }
+  else if(nm.step===3){ q('Cosa ci mettiamo?'); B.appendChild(el('p','hint','Tocca per aggiungere o togliere.'));
+    if(nm.kind==='building'&&!['capanna','stalla','cappella'].includes(tipo)){ const max=sotto?10:7,v=nm.opts.stanze??4; stepper(sotto?(tipo==='grotta'?'Caverne':'Sale'):'Stanze',v,String(v),1,max,x=>nm.opts.stanze=x); }
+    if(!sotto){ sub('Alberi'); amount('alberi',[[0,'Nessuno'],[.25,'Pochi'],[.55,'Medi'],[1,'Molti']],.5); }
+    if(nm.kind==='outdoor'){ sub('Fango'); amount('fango',[[0,'Niente'],[.2,'Poco'],[.5,'Abbastanza'],[.9,'Tanto']],.2); }
+    for(const [t,l] of (nm.kind==='outdoor'?COSE_OUT:(COSE_TIPO[tipo]||COSE_BLD))){ sub(t); grid(l.map(([k,n,pic])=>({label:n,src:pic.m?MINI[pic.m]:null,o:pic.o,i:pic.i,on:!!nm.opts[k],click:()=>{ nm.opts[k]=!nm.opts[k]; drawWizard(); }}))); } }
+  else { q('Che atmosfera?'); sub('Quanto è vissuto il luogo');
+    big([[0,'✨ Curato'],[1,'🪵 Vissuto'],[2,'🕸 Abbandonato']],+(nm.opts.usura??1),v=>{ nm.opts.usura=v; drawWizard(); },'three');
+    sub('Luce'); big([['day','☀ Giorno'],['night','☾ Notte'],['torch','🔥 Torce']],nm.light,v=>{ nm.light=v; drawWizard(); if(nm.map){ nm.map.light=v; showPreview(); } },'three'); }
+  $('#bBack').style.display=nm.step?'':'none'; $('#bNext').textContent=nm.step<4?'Avanti: '+names[nm.step+1]+' →':'✨ Genera la mappa'; $('#bNext').disabled=!nm.preset;
+  $('#bGen').disabled=!nm.preset; $('#bGen').style.display=nm.step<4?'':'none'; updPrevBar(); }
+function updPrevBar(){ $('#bVar').disabled=!nm.map; $('#bOpen').disabled=!nm.map; $('#bSaveNew').disabled=!nm.map; $('#bPrevVar').disabled=!nm.hist.length;
+  $('#bKeep').style.display=nm.map&&nm.map.kind!=='building'&&nm.map.ground.water.some(f=>f.kind==='river')&&nm.kind==='outdoor'?'':'none';
+  $('#nmName').placeholder=nm.preset?nmList()[nm.preset].n:'Nome mappa';
+  const m=nm.map; $('#nmInfo').textContent=m?`${m.w} × ${m.h} quadretti · ${sheetsTxt(m.w,m.h)}`:(nm.preset?`${nmList()[nm.preset].n} · ${nm.w} × ${nm.h} quadretti · ${sheetsTxt(nm.w,nm.h)}`:''); }
+/* ogni mappa mostrata resta in memoria, per poter tornare indietro */
+const snapNew=()=>({map:JSON.stringify(nm.map),kind:nm.kind,preset:nm.preset,w:nm.w,h:nm.h,custom:nm.custom,light:nm.light,opts:JSON.stringify(nm.opts),name:$('#nmName').value});
+async function newVariant(keep){ if(!nm.preset)return; const before=nm.map?snapNew():null; nm.seed=Math.floor(Math.random()*1e6)+1;
+  const name=$('#nmName').value||nmList()[nm.preset].n; const keepW=keep&&nm.map?nm.map.ground.water:null;
+  const m=generate({kind:nm.kind,preset:nm.preset,w:nm.w,h:nm.h,seed:nm.seed,opts:Object.assign({},nm.opts,{preset:nm.preset}),light:nm.light,name},keepW); m.light=nm.light; m.name=name;
+  if(before){ nm.hist.push(before); if(nm.hist.length>20)nm.hist.shift(); } nm.map=m; updPrevBar(); await showPreview(); }
+async function prevVariant(){ const p=nm.hist.pop(); if(!p)return; Object.assign(nm,{map:JSON.parse(p.map),kind:p.kind,preset:p.preset,w:p.w,h:p.h,custom:p.custom,light:p.light,opts:JSON.parse(p.opts)}); $('#nmName').value=p.name; drawWizard(); await showPreview(); }
+async function showPreview(){ const m=nm.map; await busy('Disegno la mappa…',async p=>{ const cv=await renderMap(m,qualK(m),{prog:p,light:m.light}); const pv=$('#prev'); pv.innerHTML=''; pv.appendChild(cv); cv.style.maxWidth='100%'; cv.style.maxHeight='62vh'; cv.style.width='auto'; cv.style.height='auto'; }); }
 
 /* ---------- salvataggio ---------- */
 function saveMap(map,thumbCv){ const all=LSget(); map.saved=Date.now(); all[map.id]=map; try{ LSset(all); }catch(e){ alert('Spazio pieno nel browser: elimina qualche mappa vecchia.'); return false; }
@@ -75,24 +120,52 @@ function saveMap(map,thumbCv){ const all=LSget(); map.saved=Date.now(); all[map.
   return true; }
 
 /* ---------- stampa ---------- */
-let prThumb=null;
-function initPrint(){ const all=Object.values(LSget()).sort((a,b)=>(b.saved||0)-(a.saved||0)); const s=$('#prMap'); s.innerHTML=''; for(const m of all){ const o=document.createElement('option'); o.value=m.id; o.textContent=m.name; s.appendChild(o); }
+const PR={mode:'all',fmt:'A4',sel:null,img:null,key:null};
+function initPrint(){ const all=Object.values(LSget()).sort((a,b)=>(b.saved||0)-(a.saved||0)); const s=$('#prMap'); const was=s.value; s.innerHTML=''; for(const m of all){ const o=document.createElement('option'); o.value=m.id; o.textContent=m.name; s.appendChild(o); }
+  if(all.some(m=>String(m.id)===was))s.value=was;
   if(!all.length){ $('#prPrev').innerHTML='<div class="hint" style="padding:90px 0">Non hai ancora mappe salvate: creane una.</div>'; $('#prGo').disabled=true; return; } $('#prGo').disabled=false;
-  if(!initPrint.done){ initPrint.done=true; s.onchange=prSelect; $('#prOri').onchange=prDraw; seg($('#prLight'),()=>{}); $('#prGo').onclick=prGo; } prSelect(); }
+  if(!initPrint.done){ initPrint.done=true; s.onchange=prSelect; $('#prOri').onchange=prDraw; seg($('#prLight'),()=>{}); $('#prGo').onclick=prGo;
+    seg($('#prFmt'),b=>{ PR.fmt=b.dataset.f; prDraw(); }); seg($('#prMode'),b=>{ PR.mode=b.dataset.p; $('#prHide').checked=PR.mode!=='memo'; prDraw(); }); } prSelect(); }
 function prMap(){ return LSget()[$('#prMap').value]; }
-function prSelect(){ const m=prMap(); if(!m)return; setSeg($('#prLight'),'l',m.light||'day'); prDraw(); }
-function prDraw(){ const m=prMap(); if(!m)return; const plan=planSheets(m.w,m.h,$('#prOri').value); const th=getTh(m.id); const box=$('#prPrev'); box.innerHTML='';
-  const cv=document.createElement('canvas'); const Wp=840,Hp=Math.round(Wp*m.h/m.w); cv.width=Wp; cv.height=Hp; cv.style.width='100%'; const c=cv.getContext('2d'); box.appendChild(cv);
-  const draw=img=>{ if(img)c.drawImage(img,0,0,Wp,Hp); else { c.fillStyle='#222'; c.fillRect(0,0,Wp,Hp); } const u=Wp/m.w; c.strokeStyle='#ffd45a'; c.lineWidth=2; c.setLineDash([8,5]); c.fillStyle='rgba(0,0,0,.65)'; c.font='bold 22px Georgia';
-    for(let col=0;col<plan.cols;col++)for(let r=0;r<plan.rows;r++){ const x=col*plan.cw*u,y=r*plan.ch*u,w=Math.min(plan.cw,m.w-col*plan.cw)*u,h=Math.min(plan.ch,m.h-r*plan.ch)*u; c.strokeRect(x+1,y+1,w-2,h-2); c.fillRect(x+8,y+8,52,30); c.fillStyle='#ffd45a'; c.fillText(String.fromCharCode(65+col)+(r+1),x+14,y+31); c.fillStyle='rgba(0,0,0,.65)'; } };
-  if(th){ const im=new Image(); im.onload=()=>draw(im); im.src=th; } else draw(null);
-  $('#prInfo').textContent=`${plan.cols*plan.rows} fogli A4 (${plan.cols} × ${plan.rows}), ${plan.land?'orizzontali 10×7':'verticali 7×10'} quadretti. Mappa ${m.w}×${m.h} quadretti = ${(m.w*25.4/10).toFixed(0)}×${(m.h*25.4/10).toFixed(0)} cm.`; }
-async function prGo(){ const m=prMap(); if(!m)return; const K2=+$('#prQ').value; const bright=+$('#prBright').value; const light=$('#prLight .on').dataset.l; const plan=planSheets(m.w,m.h,$('#prOri').value);
-  await busy('Preparo la stampa… (può richiedere un po\')',async p=>{ const big=await renderMap(m,K2,{prog:q=>p(q*.75),light}); const blob=await buildMapPdf(big,K2,m,plan,{lowInk:$('#prInk').checked,bright,prog:q=>p(.75+q*.25)}); download(blob,fname(m.name)+' - A4.pdf'); }); }
+function prSelect(){ const m=prMap(); if(!m)return; setSeg($('#prLight'),'l',m.light||'day'); PR.sel=null; prDraw(); }
+function prArea(m){ return PR.mode==='sel'?PR.sel:{x:0,y:0,w:m.w,h:m.h}; }
+/* le porte segrete chiuse diventano muro, per le stampe da dare ai giocatori */
+function hideSecrets(map){ const m=JSON.parse(JSON.stringify(map)); const hid=m.objects.filter(o=>o.type==='porta_segreta'&&!o.open); if(!hid.length)return m; m.objects=m.objects.filter(o=>!hid.includes(o));
+  const W=m.ground.walls||(m.ground.walls=[]);
+  for(const o of hid){ const hor=Math.abs(Math.sin((o.rot||0)*Math.PI/180))<.7; const n=Math.max(1,Math.round((o.len||44)/48)); const line=Math.round(hor?o.y:o.x); if(Math.abs((hor?o.y:o.x)-line)>.1)continue;
+    let mat='pietra',bd=1e9; for(const s of W){ const d=Math.hypot((s[0]+s[2])/2-o.x,(s[1]+s[3])/2-o.y); if(d<bd){ bd=d; mat=s[4]||mat; } }
+    const a=Math.round((hor?o.x:o.y)-n/2); for(let i=a;i<a+n;i++){ const seg_=hor?[i,line,i+1,line,mat]:[line,i,line,i+1,mat]; if(!W.some(s=>Math.min(s[0],s[2])===seg_[0]&&Math.min(s[1],s[3])===seg_[1]&&Math.max(s[0],s[2])===seg_[2]&&Math.max(s[1],s[3])===seg_[3]))W.push(seg_); } }
+  return m; }
+function prInfoText(){ const m=prMap(); if(!m)return; const a=prArea(m); let t;
+  if(PR.mode==='memo')t=`1 foglio ${PR.fmt} con tutta la mappa in piccolo.`;
+  else if(!a)t='Trascina sulla mappa per scegliere il pezzo da stampare.';
+  else { const p=planSheets(a.w,a.h,$('#prOri').value,PR.fmt),n=p.cols*p.rows; t=`${PR.mode==='sel'?'Selezione':'Mappa'} ${a.w}×${a.h} quadretti (${(a.w*2.54).toFixed(0)}×${(a.h*2.54).toFixed(0)} cm): ${n} ${n===1?'foglio':'fogli'} ${PR.fmt} ${p.land?'in orizzontale':'in verticale'}, scala per miniature.`; }
+  $('#prInfo').textContent=t; $('#prGo').disabled=!a; $('#prGo').textContent=`Scarica PDF (${PR.fmt})`; $('#prOri').disabled=PR.mode==='memo'; }
+function prDraw(){ const m=prMap(); if(!m)return; const box=$('#prPrev'); box.innerHTML=''; prInfoText();
+  const cv=document.createElement('canvas'); const Wp=840,Hp=Math.round(Wp*m.h/m.w); cv.width=Wp; cv.height=Hp; cv.style.width='100%'; cv.id='prCv'; cv.style.touchAction=PR.mode==='sel'?'none':'auto'; cv.style.cursor=PR.mode==='sel'?'crosshair':'default'; const c=cv.getContext('2d'); box.appendChild(cv);
+  const u=Wp/m.w; let img=null;
+  const draw=()=>{ if(img)c.drawImage(img,0,0,Wp,Hp); else { c.fillStyle='#d8ceb6'; c.fillRect(0,0,Wp,Hp); } const a=prArea(m);
+    if(PR.mode==='memo')return;
+    if(PR.mode==='sel'){ c.fillStyle='rgba(20,14,6,.5)'; if(!a)c.fillRect(0,0,Wp,Hp); else { c.beginPath(); c.rect(0,0,Wp,Hp); c.rect(a.x*u,a.y*u,a.w*u,a.h*u); c.fill('evenodd'); } }
+    if(!a)return; const p=planSheets(a.w,a.h,$('#prOri').value,PR.fmt); c.setLineDash([8,5]); c.lineWidth=2; c.font='bold 20px Georgia';
+    for(let col=0;col<p.cols;col++)for(let r=0;r<p.rows;r++){ const x=(a.x+col*p.cw)*u,y=(a.y+r*p.ch)*u,w=Math.min(p.cw,a.w-col*p.cw)*u,h=Math.min(p.ch,a.h-r*p.ch)*u; c.strokeStyle='#ffd45a'; c.strokeRect(x+1,y+1,w-2,h-2); c.fillStyle='rgba(0,0,0,.65)'; c.fillRect(x+6,y+6,46,27); c.fillStyle='#ffd45a'; c.fillText(String.fromCharCode(65+col)+(r+1),x+12,y+26); }
+    c.setLineDash([]); };
+  const load=src=>{ const im=new Image(); im.onload=()=>{ img=im; draw(); }; im.src=src; };
+  const key=m.id+'/'+m.saved; if(PR.key===key)load(PR.img); else { const th=getTh(m.id); if(th)load(th); } draw();
+  if(PR.mode==='sel'){ if(PR.key!==key)busy('Preparo l\'anteprima…',async p=>{ const full=await renderMap(m,1,{prog:p,light:'day'}); PR.img=full.toDataURL('image/jpeg',.82); PR.key=key; load(PR.img); });
+    let from=null; const cell=e=>{ const r=cv.getBoundingClientRect(); return [Math.max(0,Math.min(m.w-1,Math.floor((e.clientX-r.left)/r.width*m.w))),Math.max(0,Math.min(m.h-1,Math.floor((e.clientY-r.top)/r.height*m.h)))]; };
+    const upd=e=>{ const [x,y]=cell(e); PR.sel={x:Math.min(x,from[0]),y:Math.min(y,from[1]),w:Math.abs(x-from[0])+1,h:Math.abs(y-from[1])+1}; draw(); prInfoText(); };
+    cv.onpointerdown=e=>{ from=cell(e); cv.setPointerCapture(e.pointerId); upd(e); }; cv.onpointermove=e=>{ if(from)upd(e); }; cv.onpointerup=cv.onpointercancel=()=>{ from=null; }; } }
+async function prGo(){ const m=prMap(); if(!m)return; const a=prArea(m); if(!a)return; const light=$('#prLight .on').dataset.l; const o={lowInk:$('#prInk').checked,bright:+$('#prBright').value};
+  const src=$('#prHide').checked?hideSecrets(m):m;
+  await busy('Preparo la stampa… (può richiedere un po\')',async p=>{
+    if(PR.mode==='memo'){ const pm=planMemo(m.w,m.h,PR.fmt); const big=await renderMap(src,pm.k,{prog:q=>p(q*.9),light}); if(!$('#prHide').checked){ const c=big.getContext('2d'),u=big.width/m.w; c.setTransform(1,0,0,1,0,0); c.filter='none'; c.shadowColor='transparent'; for(const d of m.objects.filter(q=>q.type==='porta_segreta')){ c.fillStyle='#b3261e'; c.beginPath(); c.arc(d.x*u,d.y*u,u*.42,0,Math.PI*2); c.fill(); c.lineWidth=u*.07; c.strokeStyle='#fff'; c.stroke(); c.fillStyle='#fff'; c.font=`bold ${u*.58}px Georgia`; c.textAlign='center'; c.textBaseline='middle'; c.fillText('S',d.x*u,d.y*u+u*.03); } } download(await buildMemoPdf(big,m,pm,o),fname(m.name)+' - promemoria '+PR.fmt+'.pdf'); return; }
+    const K2=+$('#prQ').value; let big=await renderMap(src,K2,{prog:q=>p(q*.75),light}); const plan=planSheets(a.w,a.h,$('#prOri').value,PR.fmt);
+    if(PR.mode==='sel'){ const cell=S*K2; const t=document.createElement('canvas'); t.width=Math.round(a.w*cell); t.height=Math.round(a.h*cell); t.getContext('2d').drawImage(big,a.x*cell,a.y*cell,t.width,t.height,0,0,t.width,t.height); big=t; }
+    const blob=await buildMapPdf(big,K2,{...m,w:a.w,h:a.h},plan,{...o,prog:q=>p(.75+q*.25)}); download(blob,fname(m.name)+(PR.mode==='sel'?' - selezione ':' - ')+PR.fmt+'.pdf'); }); }
 
-/* ---------- arredi da ritagliare ---------- */
-const cutQ={tavolo_tondo:2,tavolo_lungo:1,sedia:6,botte:3,cassa:3,letto:1,tappeto:1,baule:1,camino:1,scaffale:1,scalini:1,boccale:6,piatto:4,porta:4,pozzo:0,tronco:0,carro:0,roccia:0,falo:0};
-function initCut(){ const L=$('#cutList'); if(L.childElementCount)return; for(const k of CUTOUT){ const r=document.createElement('div'); r.className='row'; r.innerHTML=`<label>${OBJ[k].n}</label><input type="number" min="0" max="20" value="${cutQ[k]}" data-k="${k}">`; L.appendChild(r); }
+const cutQ={}; /* tutto a zero: quantità scelte ogni volta */
+function initCut(){ const L=$('#cutList'); if(L.childElementCount)return; for(const k of CUTOUT){ const r=document.createElement('div'); r.className='row'; r.innerHTML=`<label>${OBJ[k].n}</label><input type="number" min="0" max="20" value="${cutQ[k]||0}" data-k="${k}">`; L.appendChild(r); }
   L.oninput=e=>{ cutQ[e.target.dataset.k]=Math.max(0,Math.min(20,+e.target.value||0)); }; $('#cutGo').onclick=cutGo; }
 async function cutPages(prog){ // pagine A4 a 150 dpi
   const k=3.125,PW=1240,PH=1754,M=59; const items=[]; for(const t of CUTOUT){ for(let i=0;i<(cutQ[t]||0);i++){ const o={type:t,seed:11+i*7,s:1,len:t==='porta'?44:undefined,r:t==='roccia'?18:undefined,moss:t==='roccia'}; if(t==='tavolo_lungo')o.len=3; items.push({t,o,sp:getSprite(o,k,false)}); } }
@@ -103,7 +176,7 @@ async function cutPages(prog){ // pagine A4 a 150 dpi
     cur.drawImage(it.sp.cv,x,y); cur.save(); cur.setLineDash([10,7]); cur.strokeStyle='#666'; cur.lineWidth=2; cur.beginPath(); cur.roundRect(x+1,y+1,w-2,h-2,10); cur.stroke(); cur.restore();
     cur.fillStyle='#777'; cur.font='15px sans-serif'; cur.fillText(OBJ[it.t].n,x+4,y+h+16); x+=w+30; rowH=Math.max(rowH,h); if(prog)prog(++n/items.length); await tick(); }
   return pages; }
-async function cutGo(){ await busy('Preparo gli arredi…',async p=>{ const pages=await cutPages(q=>p(q*.8)); const box=$('#cutPrev'); box.innerHTML=''; pages.forEach(c=>{ const cc=document.createElement('canvas'); cc.width=310; cc.height=438; cc.getContext('2d').drawImage(c,0,0,310,438); box.appendChild(cc); });
+async function cutGo(){ if(!CUTOUT.some(k=>cutQ[k]>0)){ $('#cutPrev').innerHTML='<p class="hint">Scrivi quanti pezzi vuoi accanto agli oggetti, poi premi di nuovo.</p>'; return; } await busy('Preparo gli arredi…',async p=>{ const pages=await cutPages(q=>p(q*.8)); const box=$('#cutPrev'); box.innerHTML=''; pages.forEach(c=>{ const cc=document.createElement('canvas'); cc.width=310; cc.height=438; cc.getContext('2d').drawImage(c,0,0,310,438); box.appendChild(cc); });
   const doc=new PDFDoc(); for(const c of pages){ const jp=await canvasJpeg(c,.92); const pg=doc.addPage(210,297); doc.image(pg,jp,c.width,c.height,0,0,210,297); } download(doc.build(),'Arredi da ritagliare - A4.pdf'); p(1); }); }
 
 /* ---------- backup e impostazioni ---------- */
