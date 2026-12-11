@@ -24,6 +24,7 @@ $('#zFit').onclick=()=>ed&&fitZoom(); $('#zIn').onclick=()=>{ if(ed){ ed.zoom=Ma
 function edWalls(){ const W=ed.map.w*S,H=ed.map.h*S; K=ed.k; GL.shadows=true; initTextures(); const cv=newCanvas(W,H); const c=ctxOf(cv); c.drawImage(ed.under,0,0,W,H); drawWallsOn(c,ed.map); ed.base=cv; }
 let paintQ=false;
 function edPaint(){ if(paintQ)return; paintQ=true; requestAnimationFrame(()=>{ paintQ=false; if(!ed)return;
+  { const key=JSON.stringify(barDoors(ed.map).map(o=>[o.x,o.y,o.rot,o.len])); if(key!==(ed.barKey??'[]')){ ed.barKey=key; edWalls(); } else ed.barKey=key; }
   K=ed.k; GL.shadows=true; initTextures(); SNOWENV=ed.map.opts.erba==='neve'; LAVAENV=ed.map.opts.erba==='vulcano';
   const c=ed.comp.getContext('2d'); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,ed.comp.width,ed.comp.height); c.drawImage(ed.base,0,0); c.save(); c.scale(K,K); drawObjects(c,ed.map,K); if(ed.map.showDif)drawDifficult(c,ed.map,ed.under); lightPass(c,ed.map,ed.map.light); c.restore();
   $('#cv').getContext('2d').drawImage(ed.comp,0,0); drawOv(); }); }
@@ -44,8 +45,8 @@ function undo(){ if(!ed||!ed.undo.length)return; ed.redo.push(snapshot()); resto
 $('#bUndo').onclick=undo; $('#bRedo').onclick=redo;
 
 /* ---- catalogo ---- */
-const WALLG=[['Pietra',[['pietra_sottile','Sottile'],['pietra','Normale'],['pietra_spessa','Da castello'],['secco','A secco']]],['Mattoni e intonaco',[['mattoni','Mattoni'],['intonaco','Intonacato']]],['Legno',[['legno','Legno'],['palizzata','Palizzata']]],['Naturali',[['siepe','Siepe'],['grotta','Roccia']]]];
-const FLOORG=[['Pietra',[['lastre','Lastre'],['marmo','Marmo'],['rossa','Rossa'],['umida','Umida'],['basalto','Basalto'],['stone','Ciottoli']]],['Decorati',[['scacchi','Scacchiera'],['losanghe','Mosaico'],['rilievi','Rilievi']]],['Legno e terra',[['wood','Assi'],['dirt','Terra']]]];
+const WALLG=[['Pietra',[['pietra_sottile','Sottile'],['pietra','Normale'],['pietra_spessa','Da castello'],['castello','Conci squadrati'],['secco','A secco']]],['Mattoni e intonaco',[['mattoni','Mattoni'],['intonaco','Intonacato']]],['Legno',[['legno','Legno'],['palizzata','Palizzata']]],['Naturali',[['siepe','Siepe'],['grotta','Roccia']]],['Prigione',[['sbarre','Sbarre']]]];
+const FLOORG=[['Pietra',[['lastre','Lastre'],['marmo','Marmo'],['rossa','Rossa'],['umida','Umida'],['basalto','Basalto'],['stone','Ciottoli'],['chiara','Chiare'],['torre_grigia','Grigio scuro'],['abisso','Baratro']]],['Decorati',[['scacchi','Scacchiera'],['losanghe','Mosaico'],['rilievi','Rilievi'],['corsia','Corsia blu']]],['Legno e terra',[['wood','Assi'],['parquet','Parquet'],['dirt','Terra']]]];
 const SOILG=[['Erba',[['verde','Verde'],['rigogliosa','Rigogliosa'],['secca','Secca'],['autunno','Autunno']]],['Terra e pietra',[['terra','Terra'],['sabbia','Sabbia'],['roccia','Roccia']]],['Climi estremi',[['neve','Neve'],['vulcano','Vulcano']]],['Sfondo da dungeon',[['nero','Nero'],['grigio','Grigio'],['bianco','Bianco']]]];
 const PATCHG=[['Terra e acqua bassa',[['mud','Fango'],['dirt','Terra'],['swamp','Palude'],['field','Campo arato']]],['Vegetazione',[['tall','Erba alta'],['dry','Erba secca'],['leaves','Foglie']]],['Altro',[['rubble','Pietrisco'],['sand','Sabbia'],['snow','Neve']]]];
 const TRAILS=[['sentiero','Sentiero',62],['strada','Strada larga',96]];
@@ -56,17 +57,25 @@ const OBJG={
  'Librerie e casse':[O('Librerie','libreria libreria_doppia scaffale'),O('Casse e botti','cassa casse_impilate baule botte barile barili_gruppo sacchi cassa_rotta baule_rotto')],
  'Fuoco e luce':[O('Fuoco','camino camino_grande falo fossa_fuoco'),O('Luci','braciere b_braciere torcia candela')],
  'Scale e ponti':[O('Scale','scalini scala_dritta scala_gomito scala_spirale'),O('Ponti e grate','ponte ponte_assi ponte_pietra grata')],
- 'Armi':[O('Rastrelliere','b_rack_spade b_rack_lance b_rack_mista rastrelliera_rotta')],
+ 'Armi':[O('Rastrelliere','b_rack_spade b_rack_lance b_rack_mista rastrelliera_m rastrelliera_rotta')],
  'Tombe e statue':[O('Tombe','sarcofago sarcofago_aperto sarcofago_scheletro sarcofago_mummia tomba_cavaliere lapide croce'),O('Statue e altari','statua_guerriero statua_alata altare altare_rituale'),O('Cadaveri','cadavere cadavere_sangue cadavere_fianco cadavere_scheletro cadavere_telo')],
  'Tesori e magia':[O('Tesori','tesoro oro_mucchio oro_gemme b_monete scrigno_aperto scrigno_ferro b_baule_chiuso b_baule_aperto'),O('Magia','rune_lastra rune_riga rune_cerchio pietra_runica cerchio_magico cerchio_stella portale cristalli_viola cristalli_blu cristalli_verdi')],
  'Acqua e fosse':[O('Acqua','fontana vasca_tonda pozzo'),O('Fosse','fossa_pietra fossa_lava')],
  'Rovine':[O('Colonne e macerie','colonna b_colonna colonna_caduta macerie muro_pilastri')],
  'Piccoli oggetti':[O('In tavola','boccale piatto'),O('Vari','libro pila_libri pozioni ossa ragnatela roccia_candela'),O('Ampolle','ampolla_rossa ampolla_blu ampolla_verde ampolla_viola'),O('Topi','topo topi')],
+ 'Castello':[O('Sala del trono','pedana_trono stendardo candelabro tavolo_banchetto passatoia'),O('Camere','tappeto_ornato tappeto_ornato_blu pelle_orso armadio toletta'),O('Cucina e armeria','girarrosto banco_cucina prosciutti armatura manichino'),O('Scale','scalone')],
+ 'Torre e magia':[O('Torre','scala_ferro pedana_tonda telescopio'),O('Studio','sfera_armillare sfera_cristallo')],
+ 'Chiesa':[O('Navata','pilastro panca_chiesa seggio panca_rossa vetrata'),O('Altare e statue','altare_maggiore ceri statua_re statua_orante statua_angelo')],
+ 'Prigione':[O('Costrizione','catene ceppi gogna gabbia secchio'),O('Interrogatori','cavalletto tavolo_sangue lastra_corpo banco_ferri')],
+ 'Botteghe':[O('Fabbro','forgia mantice incudine vasca_tempra banco_fabbro mola carbone'),O('Alchimista','calderone alambicco scaffale_ampolle essiccatoio'),O('Fornaio','forno banco_impasto cesta_pane pala_forno'),O('Mercante','bancone banco_verdure rotoli_stoffa anfore')],
  'Accampamento':[O('Accampamento','tenda falo carro pozzo fieno mangiatoia panca tronco')],
- 'Natura':[O('Piante','albero cespuglio tronco canneto'),O('Rocce','roccia')],
- 'Titolo e bussola':[O('Decorazioni','titolo bussola')]};
-const DOORG=[O('Porte','porta porta_ferro porta_pietra porta_doppia portone saracinesca'),O('Passaggi','arco finestra botola'),O('Segrete','porta_segreta'),O('Porte aperte','porta_aperta porta_ferro_aperta porta_pietra_aperta porta_doppia_aperta portone_aperta saracinesca_aperta porta_segreta_aperta botola_aperta')];
-{ const seen=new Set([...Object.values(OBJG).flat(),...DOORG].flatMap(g=>g[1])); const extra=Object.keys(OBJ).filter(k=>!seen.has(k)&&OBJ[k].cat!=='_nascosto'); if(extra.length)OBJG['Altro']=[['Altro',extra]]; }
+ 'Villaggio':[O('Case','v_casa_paglia_g v_casa_paglia v_casa_paglia_p v_casa_ardesia v_casa_coppi v_casa_legno v_capanno'),O('Campagna','v_orto v_staccionata v_catasta v_pozzo v_carro v_carro_paglia v_fieno v_ninfea'),O('Merci','v_botte v_cassa v_sacchi')],
+ 'Porto':[O('Navi e barche','p_nave p_barca p_barca_vuota'),O('Banchina','p_pontile p_passerella p_scalinata p_bitta p_ormeggio p_gru'),O('Merci e attrezzi','p_balle p_balle2 p_cima p_rete'),O('Case','p_casa_coppi p_casa_ardesia p_casa_rossa p_casa_legno p_bottega_ardesia p_bottega_coppi')],
+ 'Città':[O('Edifici','c_casa_grande c_casetta c_casa_ali c_palazzo_l c_locanda c_isolato c_torre c_casa_stretta c_casetta2 c_palazzo c_isolato_pietra'),O('Strada','c_fontana c_lampione c_scala')],
+ 'Natura':[O('Piante','albero cespuglio tronco canneto'),O('Rocce','roccia')]};
+const DECOG=['titolo','bussola'];
+const DOORG=[O('Porte','porta porta_ferro porta_pietra porta_doppia portone saracinesca porta_sbarre'),O('Passaggi','arco finestra botola'),O('Segrete','porta_segreta'),O('Porte aperte','porta_aperta porta_ferro_aperta porta_pietra_aperta porta_doppia_aperta portone_aperta saracinesca_aperta porta_sbarre_aperta porta_segreta_aperta botola_aperta')];
+{ const seen=new Set([...[...Object.values(OBJG).flat(),...DOORG].flatMap(g=>g[1]),...DECOG]); const extra=Object.keys(OBJ).filter(k=>!seen.has(k)&&OBJ[k].cat!=='_nascosto'); if(extra.length)OBJG['Altro']=[['Altro',extra]]; }
 const az=(a,b)=>a.localeCompare(b,'it',{sensitivity:'base'});
 const azCat=names=>[...names].sort((a,b)=>((a==='Altro'||a==='Tutti gli arredi')-(b==='Altro'||b==='Tutti gli arredi'))||az(a,b));
 const azG=groups=>[...groups].sort((a,b)=>az(a[0],b[0]));
@@ -119,6 +128,7 @@ const PANEL={
     const segm=(opts,cur,cb)=>{ const d=el('div','seg'); for(const [v,n] of opts){ const b=el('button',v===cur?'on':'',n); b.onclick=()=>{ cb(v); renderPanel(); }; d.appendChild(b); } $('#panel').appendChild(d); };
     head('Luce'); segm([['day','☀ Giorno'],['night','☾ Notte'],['torch','🔥 Torce']],ed.map.light,v=>{ ed.map.light=v; ed.dirty=true; edPaint(); });
     head('Usura'); segm([['0','Curato'],['1','Vissuto'],['2','Abbandonato']],String(wearOf(ed.map)),v=>{ if(+v===wearOf(ed.map))return; pushUndo(); ed.map.opts.usura=+v; rebuildUnder(); });
+    head('Titolo e bussola'); $('#panel').appendChild(el('p','hint','Tocca una figura, poi clicca sulla mappa. Per scrivere il titolo: «Altro…».')); objCards(DECOG);
     head('Aiuti'); const chk=(txt,val,cb,id)=>{ const l=el('label','hint'); const i=el('input'); i.type='checkbox'; i.checked=val; if(id)i.id=id; i.onchange=()=>cb(i.checked); l.append(i,' '+txt); $('#panel').appendChild(l); };
     chk('Aggancia gli oggetti alla griglia',ed.snap!==false,v=>ed.snap=v); chk('Mostra le icone sul terreno difficile',!!ed.map.showDif,v=>{ ed.map.showDif=v; ed.dirty=true; edPaint(); });
     head('Tasti'); $('#panel').appendChild(el('p','hint','R ruota · + e − ingrandiscono · D duplica · Canc elimina · Ctrl+Z annulla · Esc posa lo strumento')); } };
@@ -154,7 +164,7 @@ function eraseAt(x,y){ const d=ed.drag,g=ed.map.ground; const cut=(key,fn)=>{ co
   else if(d.target==='wall'){ if(cut('walls',s=>segDist(x,y,[s[0],s[1]],[s[2],s[3]])<.35)){ edWalls(); edPaint(); } }
   else { const T={ridge:['ridges',ridgeHit],water:['water',waterHit],trail:['trails',trailHit],patch:['patches',patchHit]}[d.target]; if(T&&cut(T[0],q=>T[1](q,x,y)))d.under=true; } }
 function areaCells(cx,cy){ const g=ed.map.ground; const have=floorCells(ed.map); if(have.has(cy*1000+cx))return roomFill(ed.map,cx,cy);
-  const blk=new Set(); for(const [x1,y1,x2,y2] of g.walls){ if(y1===y2){ for(let x=Math.min(x1,x2);x<Math.max(x1,x2);x++)blk.add('h'+x+','+y1); } else for(let y=Math.min(y1,y2);y<Math.max(y1,y2);y++)blk.add('v'+x1+','+y); }
+  const blk=new Set(); for(const [x1,y1,x2,y2] of g.walls){ if(y1===y2){ for(let x=Math.min(x1,x2);x<Math.max(x1,x2);x++)blk.add('h'+x+','+y1); } else if(x1===x2)for(let y=Math.min(y1,y2);y<Math.max(y1,y2);y++)blk.add('v'+x1+','+y); }
   for(const o of ed.map.objects){ if(!DOORT.test(o.type))continue; const n=Math.max(1,Math.round((o.len||44)/48)); const r=((o.rot||0)%180+180)%180; for(let i=0;i<n;i++){ if(r<45||r>135)blk.add('h'+(Math.round(o.x-n/2)+i)+','+Math.round(o.y)); else blk.add('v'+Math.round(o.x)+','+(Math.round(o.y-n/2)+i)); } }
   const seen=new Set([cy*1000+cx]),st=[[cx,cy]],out=[]; while(st.length){ const [x,y]=st.pop(); if(x<0||y<0||x>=ed.map.w||y>=ed.map.h||out.length>500)return [[cx,cy]]; out.push([x,y]);
     for(const [nx,ny,k] of [[x+1,y,'v'+(x+1)+','+y],[x-1,y,'v'+x+','+y],[x,y+1,'h'+x+','+(y+1)],[x,y-1,'h'+x+','+y]]){ const id=ny*1000+nx; if(!blk.has(k)&&!seen.has(id)){ seen.add(id); st.push([nx,ny]); } } }

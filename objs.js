@@ -59,8 +59,9 @@ function softOutlines(c){ const P=CanvasRenderingContext2D.prototype;
 const spriteCache=new Map();
 function objExt(o){ const d=OBJ[o.type]; const e=d.ext(o); const s=o.s||1; return [e[0]*s,e[1]*s]; }
 function getSprite(o,k,shadows=false){
-  const d=OBJ[o.type]; const [ex,ey]=d.ext(o);
-  const key=[o.type,o.seed,o.pal,o.r,o.len,o.T,o.open,o.flip,o.wid,o.fiori,o.moss,o.chairs,o.text,o.sub,o.w,o.font,o.pg,o.fs,k,shadows,SNOWENV,LAVAENV,typeof WEAR==='number'?WEAR:1].join('|');
+  const d=OBJ[o.type]; let [ex,ey]=(d.sext||d.ext)(o); const rot=d.m3?(((o.rot||0)%360)+360)%360:0;
+  if(rot){ const r=rot*Math.PI/180, a=ex, b=ey; ex=Math.ceil(Math.max(a,Math.abs(a*Math.cos(r))+Math.abs(b*Math.sin(r)))); ey=Math.ceil(Math.max(b,Math.abs(a*Math.sin(r))+Math.abs(b*Math.cos(r)))); }
+  const key=[o.type,o.seed,o.pal,o.r,o.len,o.T,o.open,o.flip,o.wid,o.fiori,o.moss,o.chairs,o.text,o.sub,o.w,o.font,o.pg,o.fs,o.cut,k,rot,shadows,SNOWENV,LAVAENV,typeof WEAR==='number'?WEAR:1].join('|');
   let e=spriteCache.get(key); if(e)return e;
   const pk=K,pr=R; K=k; initTextures(); GL.shadows=shadows; R=mulberry(o.seed||1);
   const cv=newCanvas(ex*2,ey*2),c=ctxOf(cv); c.translate(ex,ey); softOutlines(c); d.draw(c,o);

@@ -116,11 +116,11 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 <div class="row"><label>Nascondi porte segrete</label><label class="sw"><input type="checkbox" id="prHide" checked><span></span></label></div></div>
 <div class="card"><h3>Opzioni</h3>
 <div class="row"><label>Luce</label><div class="seg" id="prLight"><button data-l="day" class="on">☀</button><button data-l="night">☾</button><button data-l="torch">🔥</button></div></div>
-<div class="row"><label>Orientamento fogli</label><select id="prOri"><option value="auto">Automatico</option><option value="portrait">Verticale (7×10)</option><option value="landscape">Orizzontale (10×7)</option></select></div>
+<div class="row"><label>Orientamento fogli</label><select id="prOri"><option value="auto">Automatico</option><option value="portrait">Verticale</option><option value="landscape">Orizzontale</option></select></div>
 <div class="row"><label>Qualità</label><select id="prQ"><option value="3">Buona (144 dpi, più veloce)</option><option value="4" selected>Alta (192 dpi, consigliata)</option><option value="5">Massima (240 dpi, molto lenta)</option></select></div>
 <div class="row"><label>Luminosità stampa</label><select id="prBright"><option value="1">Come a schermo</option><option value="1.12" selected>Più chiara (consigliata)</option><option value="1.25">Molto più chiara</option></select></div>
 <div class="row"><label>Poco inchiostro</label><label class="sw"><input type="checkbox" id="prInk"><span></span></label></div>
-<p class="hint">Scala 1 quadretto = 25,4 mm (tranne il promemoria). A4 = 7×10 quadretti, A3 = 11×15, con segni di taglio, sigla del foglio e una piccola sovrapposizione a destra e in basso. Stampa al 100%, senza «adatta alla pagina».</p></div>
+<p class="hint">Scala 1 quadretto = 25,4 mm (tranne il promemoria). A4 = 8×11 quadretti, A3 = 11×16, con segni di taglio, sigla del foglio e una piccola sovrapposizione a destra e in basso. Stampa al 100%, senza «adatta alla pagina».</p></div>
 <button class="btn pri" id="prGo" style="width:100%;padding:12px">Scarica PDF (A4)</button></div>
 <div><div class="prev" id="prPrev"><div class="hint" style="padding:90px 0">Nessuna mappa selezionata.</div></div><p class="hint" id="prInfo"></p></div></div></section>
 
@@ -135,5 +135,16 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 <button class="btn" id="bExp">Esporta tutte le mappe</button> <label class="btn" style="display:inline-block">Importa da file<input type="file" id="bImp" accept=".json" multiple style="display:none"></label><p class="hint" id="spaceInfo"></p></div></section>
 </main>
 <div id="busy"><div class="bx"><div class="spin"></div><div class="serif" id="busyMsg" style="font-size:18px"></div><div class="bar2"><i id="busyBar"></i></div><div class="hint" style="margin-top:10px" id="busyNote">Sto lavorando: se la barra si ferma un attimo è normale, non si è bloccato nulla.</div><div class="hint" id="busyTime"></div></div></div>
-<script src="engine.js"></script><script src="floors.js"></script><script src="art.js"></script><script src="terrain.js"></script><script src="objs.js"></script><script src="art2.js"></script><script src="art3.js"></script><script src="art4.js"></script><script src="art5.js"></script><script src="art6.js"></script><script src="snap.js"></script><script src="art7.js"></script><script src="art8.js"></script><script src="art9.js"></script><script src="sel.js"></script><script src="art10.js"></script><script src="art11.js"></script><script src="art12.js"></script><script src="art13.js"></script><script src="scale.js"></script><script src="age.js"></script><script src="natura.js"></script><script src="art14.js"></script><script src="art15.js"></script><script src="art16.js"></script><script src="art17.js"></script><script src="art18.js"></script><script src="art19.js"></script><script src="art20.js"></script><script src="art21.js"></script><script src="art24.js"></script><script src="art25.js"></script><script src="art26.js"></script><script src="art27.js"></script><script src="muri.js"></script><script src="rupi.js"></script><script src="esterni.js"></script><script src="render.js"></script><script src="gen.js"></script><script src="gen2.js"></script><script src="gen3.js"></script><script src="pdf.js"></script><script src="miniature.js"></script><script src="luoghi.js"></script><script src="app.js"></script><script src="editor.js"></script>
+<script src="engine.js"></script><script src="floors.js"></script><script src="art.js"></script><script src="terrain.js"></script><script src="objs.js"></script><script src="art2.js"></script><script src="art3.js"></script><script src="art4.js"></script><script src="art5.js"></script><script src="art6.js"></script><script src="snap.js"></script><script src="art7.js"></script><script src="art8.js"></script><script src="art9.js"></script><script src="sel.js"></script><script src="art10.js"></script><script src="art11.js"></script><script src="art12.js"></script><script src="art13.js"></script><script src="scale.js"></script><script src="age.js"></script><script src="natura.js"></script><script src="art14.js"></script><script src="art15.js"></script><script src="art16.js"></script><script src="art17.js"></script><script src="art18.js"></script><script src="art19.js"></script><script src="art20.js"></script><script src="art21.js"></script><script src="art24.js"></script><script src="art25.js"></script><script src="art26.js"></script><script src="art27.js"></script><script src="muri.js"></script><script src="rupi.js"></script><script src="esterni.js"></script><script src="render.js"></script><script src="gen.js"></script><script src="gen2.js"></script><script src="gen3.js"></script><script src="pdf.js"></script><script src="miniature.js"></script><script src="art28.js"></script>
+<script src="art29.js"></script>
+<script src="gen4.js"></script>
+<script src="mat3.js"></script>
+<script src="art28m.js"></script>
+<script src="art29m.js"></script>
+<script src="art30c.js"></script>
+<script src="art30m.js"></script>
+<script src="art35c.js"></script>
+<script src="blocco2.js"></script>
+<script src="blocco3.js"></script>
+<script src="luoghi.js"></script><script src="app.js"></script><script src="editor.js"></script>
 </body></html>
