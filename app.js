@@ -48,7 +48,10 @@ const COSE_TIPO={dungeon:[['Pericoli',[['lava','Pozze di lava',{m:'w_lava'}]]]],
   grotta:[['Dentro la grotta',[['lava','Pozze di lava',{m:'w_lava'}],['falo','Falò',{o:'falo'}],['segnaDif','Icone terreno difficile',{i:'⚠️'}]]]]};
 const COSE_BLD=[['Fuori dall\'edificio',[['pozzo','Pozzo',{o:'pozzo'}],['falo','Falò',{o:'falo'}],['carro','Carro rovesciato',{o:'carro'}],['fiori','Fiori',{o:'cespuglio'}],['autunno','Foglie',{m:'p_leaves'}]]]];
 const nmList=()=>nm.kind==='outdoor'?PRESETS.outdoor:PRESETS.building;
-const nmFissa=()=>nm.preset?(nmList()[nm.preset]||{}).misura:null;
+const nmPrig=()=>nm.kind==='building'&&PRIGT.includes((PRESETS.building[nm.preset]||{}).tipo);
+const nmLoc=()=>nm.kind==='building'&&nm.preset==='locanda';
+const nmAuto=()=>nmPrig()||nmLoc(); /* la grandezza segue le scelte del passo 4 */
+const nmFissa=()=>nm.preset?(nmPrig()?prigMisura(nm.opts):nmLoc()?locMisura(nm.opts):(nmList()[nm.preset]||{}).misura):null;
 const nmTipo=()=>nm.kind==='building'&&nm.preset?(PRESETS.building[nm.preset]||{}).tipo:null;
 const nmSotto=()=>['dungeon','cripta','grotta','prigione','prigione_sott'].includes(nmTipo());
 const nmSteps=()=>['Dove','Grandezza',nm.kind==='outdoor'?'Terreno':'Muri e suolo','Cosa c\'è','Atmosfera'];
@@ -56,7 +59,7 @@ const sheetsTxt=(w,h)=>{ const p=planSheets(w,h,'auto','A4'),n=p.cols*p.rows; re
 function applyPreset(){ const f=nmFissa(); if(f){ if(!nm.fissa)nm.prima=[nm.w,nm.h,nm.custom]; nm.fissa=true; nm.w=f[0]; nm.h=f[1]; nm.custom=false; } else if(nm.fissa){ nm.fissa=false; [nm.w,nm.h,nm.custom]=nm.prima; }
   if(!nm.preset){ nm.opts={}; return; } const keep=nm.opts.usura;
   if(nm.kind==='outdoor')nm.opts=Object.assign({ponte:true,cespugli:true,segnaDif:true},PRESETS.outdoor[nm.preset].o); else nm.opts={stanze:PRESETS.building[nm.preset].stanze,alberi:.4,cespugli:true,muri:PRESETS.building[nm.preset].muri||'pietra',pavimento:'auto'};
-  if(keep!=null)nm.opts.usura=keep; }
+  if(keep!=null)nm.opts.usura=keep; if(nmLoc())nm.opts.alberi=0; if(nmAuto())[nm.w,nm.h]=nmFissa(); }
 function initNew(){ nm.inited=true;
   $('#bBack').onclick=()=>goStep(nm.step-1);
   $('#bNext').onclick=()=>{ if(nm.step<4)goStep(nm.step+1); else newVariant(false); };
@@ -83,23 +86,29 @@ function drawWizard(){
   if(nm.step===0){ q('Dove si svolge la scena?');
     big([['outdoor','🌲 All\'aperto'],['building','🏰 Al chiuso']],nm.kind,v=>{ if(v===nm.kind)return; nm.kind=v; nm.preset=null; nm.opts={}; if(!nm.map)emptyPrev(); drawWizard(); });
     sub('Scegli il luogo'); grid(Object.entries(nmList()).map(([k,v])=>({label:v.n,src:LUOGHI[k],on:nm.preset===k,click:()=>{ nm.preset=k; applyPreset(); if(!nm.map)emptyPrev(); drawWizard(); }}))); }
-  else if(nm.step===1&&nmFissa()){ q('Quanto grande?'); B.appendChild(el('p','hint',`Questo luogo ha una pianta tutta sua: ${nm.w} × ${nm.h} quadretti, ${sheetsTxt(nm.w,nm.h)}. Vai avanti.`)); }
+  else if(nm.step===1&&nmFissa()){ q('Quanto grande?'); B.appendChild(el('p','hint',nmAuto()?`La grandezza segue il numero di ${nmLoc()?'camere':'celle e stanze'} che scegli al passo 4. Ora: ${nm.w} × ${nm.h} quadretti, ${sheetsTxt(nm.w,nm.h)}.`:`Questo luogo ha una pianta tutta sua: ${nm.w} × ${nm.h} quadretti, ${sheetsTxt(nm.w,nm.h)}. Vai avanti.`)); }
   else if(nm.step===1){ q('Quanto grande?'); const d=el('div','wsz'); const isSize=(w,h)=>!nm.custom&&nm.w===w&&nm.h===h;
     for(const [n,w,h] of SIZES){ const b=el('button',isSize(w,h)?'on':''); b.append(el('div','',n),el('small','',w+' × '+h+' quadretti'),el('small','',sheetsTxt(w,h))); b.onclick=()=>{ nm.w=w; nm.h=h; nm.custom=false; drawWizard(); }; d.appendChild(b); }
     const c=el('button',nm.custom?'on':''); c.append(el('div','','Su misura'),el('small','','scegli tu con − e +'),el('small','',nm.custom?sheetsTxt(nm.w,nm.h):' ')); c.onclick=()=>{ nm.custom=true; drawWizard(); }; d.appendChild(c); B.appendChild(d);
     if(nm.custom){ stepper('Larghezza',nm.w,nm.w+' quadretti',14,42,v=>nm.w=v); stepper('Altezza',nm.h,nm.h+' quadretti',10,30,v=>nm.h=v); }
     B.appendChild(el('p','hint','Un quadretto = 2,54 cm sul foglio = 1,5 m nel gioco.')); }
-  else if(nm.step===2&&nmFissa()){ q('Di cosa è fatto?'); B.appendChild(el('p','hint',nm.kind==='outdoor'?'Il terreno di questo luogo è già pronto. Vai avanti.':'Muri e pavimenti di questo luogo sono già scelti. Potrai cambiare i quadretti nell\'editor.')); }
+  else if(nm.step===2&&nmFissa()&&!nmAuto()){ q('Di cosa è fatto?'); B.appendChild(el('p','hint',nm.kind==='outdoor'?'Il terreno di questo luogo è già pronto. Vai avanti.':'Muri e pavimenti di questo luogo sono già scelti. Potrai cambiare i quadretti nell\'editor.')); }
   else if(nm.step===2){
     if(nm.kind==='outdoor'){ q('Che terreno c\'è?'); pick('erba',SOILN.map(([k,n])=>[k,n,MINI['s_'+k]]),'verde'); }
     else { q('Di cosa è fatto?');
       if(tipo!=='grotta'){ sub('Muri'); pick('muri',MURIN.map(([k,n])=>[k,n,MINI['m_'+k]]),'pietra'); sub('Pavimento'); pick('pavimento',[['auto','Automatico',null],...FLOORKINDS.filter(f=>f[0]!=='stone'&&f[0]!=='abisso').map(f=>[f[0],PAVN[f[0]]||f[1],MINI['f_'+f[0]]])],'auto'); }
       if(sotto&&tipo!=='prigione_sott'){ sub('Fuori dalle stanze'); pick('fuori',[['bianco','Bianco (per stampare)',MINI.s_bianco],['grigio','Grigio',MINI.s_grigio],['nero','Nero',MINI.s_nero]],'bianco'); } } }
-  else if(nm.step===3&&nmFissa()){ q('Cosa ci mettiamo?'); B.appendChild(el('p','hint','Qui è già tutto arredato: vai avanti. Con «Variante» cambiano alcuni dettagli.')); }
-  else if(nm.step===3){ q('Cosa ci mettiamo?'); B.appendChild(el('p','hint','Tocca per aggiungere o togliere.'));
+  else if(nm.step===3&&nmFissa()&&!nmAuto()){ q('Cosa ci mettiamo?'); B.appendChild(el('p','hint','Qui è già tutto arredato: vai avanti. Con «Variante» cambiano alcuni dettagli.')); }
+  else if(nm.step===3){ q('Cosa ci mettiamo?'); if(!nmPrig())B.appendChild(el('p','hint','Tocca per aggiungere o togliere.'));
     if(nm.kind==='building'&&tipo==='bottega'){ const v=Math.min(2,nm.opts.stanze??2); stepper('Stanze',v,v===1?'solo bottega':'con retro',1,2,x=>nm.opts.stanze=x); }
-    else if(nm.kind==='building'&&!['capanna','stalla','cappella','prigione','prigione_sott','via'].includes(tipo)){ const max=sotto?10:7,v=nm.opts.stanze??4; stepper(sotto?(tipo==='grotta'?'Caverne':'Sale'):'Stanze',v,String(v),1,max,x=>nm.opts.stanze=x); }
-    if(['prigione','prigione_sott','via'].includes(tipo))B.appendChild(el('p','hint','Qui è già tutto pronto: vai avanti.'));
+    else if(nm.kind==='building'&&!nmLoc()&&!['capanna','stalla','cappella','prigione','prigione_sott','via'].includes(tipo)){ const max=sotto?10:7,v=nm.opts.stanze??4; stepper(sotto?(tipo==='grotta'?'Caverne':'Sale'):'Stanze',v,String(v),1,max,x=>nm.opts.stanze=x); }
+    if(nmPrig()){ const n=prigN(nm.opts), upd=()=>{ [nm.w,nm.h]=nmFissa(); };
+      stepper('Celle',n.celle,String(n.celle),2,12,x=>{ nm.opts.celle=x; upd(); });
+      stepper('Stanze di servizio',n.servizio,['guardie','guardie e torture','guardie, torture, armeria','guardie, torture, armeria, magazzino'][n.servizio-1],1,4,x=>{ nm.opts.servizio=x; upd(); });
+      B.appendChild(el('p','hint',`La mappa sarà di ${nm.w} × ${nm.h} quadretti, ${sheetsTxt(nm.w,nm.h)}.`)); }
+    if(nmLoc()){ const n=locCamere(nm.opts); stepper('Camere per gli ospiti',n,String(n),2,8,x=>{ nm.opts.camere=x; [nm.w,nm.h]=nmFissa(); });
+      B.appendChild(el('p','hint',`La mappa sarà di ${nm.w} × ${nm.h} quadretti, ${sheetsTxt(nm.w,nm.h)}.`)); }
+    if(tipo==='via')B.appendChild(el('p','hint','Qui è già tutto pronto: vai avanti.'));
     if(!sotto&&tipo!=='via'){ sub('Alberi'); amount('alberi',[[0,'Nessuno'],[.25,'Pochi'],[.55,'Medi'],[1,'Molti']],.5); }
     if(nm.kind==='outdoor'){ sub('Fango'); amount('fango',[[0,'Niente'],[.2,'Poco'],[.5,'Abbastanza'],[.9,'Tanto']],.2); }
     for(const [t,l] of (nm.kind==='outdoor'?COSE_OUT:(COSE_TIPO[tipo]||COSE_BLD))){ sub(t); grid(l.map(([k,n,pic])=>({label:n,src:pic.m?MINI[pic.m]:null,o:pic.o,i:pic.i,on:!!nm.opts[k],click:()=>{ nm.opts[k]=!nm.opts[k]; drawWizard(); }}))); } }

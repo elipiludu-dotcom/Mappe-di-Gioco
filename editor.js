@@ -52,27 +52,17 @@ const PATCHG=[['Terra e acqua bassa',[['mud','Fango'],['dirt','Terra'],['swamp',
 const TRAILS=[['sentiero','Sentiero',62],['strada','Strada larga',96]];
 const O=(t,l)=>[t,l.split(' ')];
 const OBJG={
- 'Tavoli e sedie':[O('Tavoli','tavolo_tondo tavolo_lungo scrivania tavolo_cibo tavolo_studio tavolo_alchimista tavolo_irregolare tavolo_rotto'),O('Sedute','sedia sgabello b_trono panca')],
- 'Letti e tappeti':[O('Letti','letto letto_singolo letto_doppio letto_baldacchino pagliericcio giaciglio_pelliccia'),O('Tappeti','tappeto tappeto_tondo tappeto_strappato')],
- 'Librerie e casse':[O('Librerie','libreria libreria_doppia scaffale'),O('Casse e botti','cassa casse_impilate baule botte barile barili_gruppo sacchi cassa_rotta baule_rotto')],
- 'Fuoco e luce':[O('Fuoco','camino camino_grande falo fossa_fuoco'),O('Luci','braciere b_braciere torcia candela')],
- 'Scale e ponti':[O('Scale','scalini scala_dritta scala_gomito scala_spirale'),O('Ponti e grate','ponte ponte_assi ponte_pietra grata')],
- 'Armi':[O('Rastrelliere','b_rack_spade b_rack_lance b_rack_mista rastrelliera_m rastrelliera_rotta')],
- 'Tombe e statue':[O('Tombe','sarcofago sarcofago_aperto sarcofago_scheletro sarcofago_mummia tomba_cavaliere lapide croce'),O('Statue e altari','statua_guerriero statua_alata altare altare_rituale'),O('Cadaveri','cadavere cadavere_sangue cadavere_fianco cadavere_scheletro cadavere_telo')],
- 'Tesori e magia':[O('Tesori','tesoro oro_mucchio oro_gemme b_monete scrigno_aperto scrigno_ferro b_baule_chiuso b_baule_aperto'),O('Magia','rune_lastra rune_riga rune_cerchio pietra_runica cerchio_magico cerchio_stella portale cristalli_viola cristalli_blu cristalli_verdi')],
- 'Acqua e fosse':[O('Acqua','fontana vasca_tonda pozzo'),O('Fosse','fossa_pietra fossa_lava')],
- 'Rovine':[O('Colonne e macerie','colonna b_colonna colonna_caduta macerie muro_pilastri')],
- 'Piccoli oggetti':[O('In tavola','boccale piatto'),O('Vari','libro pila_libri pozioni ossa ragnatela roccia_candela'),O('Ampolle','ampolla_rossa ampolla_blu ampolla_verde ampolla_viola'),O('Topi','topo topi')],
- 'Castello':[O('Sala del trono','pedana_trono stendardo candelabro tavolo_banchetto passatoia'),O('Camere','tappeto_ornato tappeto_ornato_blu pelle_orso armadio toletta'),O('Cucina e armeria','girarrosto banco_cucina prosciutti armatura manichino'),O('Scale','scalone')],
- 'Torre e magia':[O('Torre','scala_ferro pedana_tonda telescopio'),O('Studio','sfera_armillare sfera_cristallo')],
- 'Chiesa':[O('Navata','pilastro panca_chiesa seggio panca_rossa vetrata'),O('Altare e statue','altare_maggiore ceri statua_re statua_orante statua_angelo')],
- 'Prigione':[O('Costrizione','catene ceppi gogna gabbia secchio'),O('Interrogatori','cavalletto tavolo_sangue lastra_corpo banco_ferri')],
- 'Botteghe':[O('Fabbro','forgia mantice incudine vasca_tempra banco_fabbro mola carbone'),O('Alchimista','calderone alambicco scaffale_ampolle essiccatoio'),O('Fornaio','forno banco_impasto cesta_pane pala_forno'),O('Mercante','bancone banco_verdure rotoli_stoffa anfore')],
- 'Accampamento':[O('Accampamento','tenda falo carro pozzo fieno mangiatoia panca tronco')],
- 'Villaggio':[O('Case','v_casa_paglia_g v_casa_paglia v_casa_paglia_p v_casa_ardesia v_casa_coppi v_casa_legno v_capanno'),O('Campagna','v_orto v_staccionata v_catasta v_pozzo v_carro v_carro_paglia v_fieno v_ninfea'),O('Merci','v_botte v_cassa v_sacchi')],
- 'Porto':[O('Navi e barche','p_nave p_barca p_barca_vuota'),O('Banchina','p_pontile p_passerella p_scalinata p_bitta p_ormeggio p_gru'),O('Merci e attrezzi','p_balle p_balle2 p_cima p_rete'),O('Case','p_casa_coppi p_casa_ardesia p_casa_rossa p_casa_legno p_bottega_ardesia p_bottega_coppi')],
- 'Città':[O('Edifici','c_casa_grande c_casetta c_casa_ali c_palazzo_l c_locanda c_isolato c_torre c_casa_stretta c_casetta2 c_palazzo c_isolato_pietra'),O('Strada','c_fontana c_lampione c_scala')],
- 'Natura':[O('Piante','albero cespuglio tronco canneto'),O('Rocce','roccia')]};
+ 'Armi e prigione':[O('Armi e prigione','b_rack_spade b_rack_lance b_rack_mista rastrelliera_m rastrelliera_rotta armatura manichino catene ceppi gogna gabbia cavalletto tavolo_sangue lastra_corpo banco_ferri')],
+ 'Casse e merci':[O('Casse e merci','cassa casse_impilate cassa_rotta v_cassa baule baule_rotto botte barile barili_gruppo v_botte sacchi v_sacchi p_balle p_balle2 anfore rotoli_stoffa secchio carro v_carro v_carro_paglia fieno v_fieno v_catasta p_cima p_rete p_bitta')],
+ 'Edifici e barche':[O('Edifici e barche','v_casa_paglia_g v_casa_paglia v_casa_paglia_p v_casa_ardesia v_casa_coppi v_casa_legno v_capanno p_casa_coppi p_casa_ardesia p_casa_rossa p_casa_legno p_bottega_ardesia p_bottega_coppi c_casa_grande c_casetta c_casa_ali c_palazzo_l c_locanda c_isolato c_torre c_casa_stretta c_casetta2 c_palazzo c_isolato_pietra tenda p_nave p_barca p_barca_vuota')],
+ 'Luci e fuoco':[O('Luci e fuoco','camino camino_grande girarrosto falo fossa_fuoco braciere b_braciere torcia candela candelabro ceri c_lampione vetrata')],
+ 'Mestieri e cucina':[O('Mestieri e cucina','bancone_taverna botti_spina mensola_bottiglie forgia mantice incudine vasca_tempra banco_fabbro mola carbone calderone alambicco scaffale_ampolle essiccatoio forno banco_impasto cesta_pane pala_forno bancone banco_verdure banco_cucina prosciutti pozioni ampolla_rossa ampolla_blu ampolla_verde ampolla_viola mangiatoia')],
+ 'Mobili':[O('Mobili','tavolo_tondo tavolo_lungo scrivania tavolo_cibo tavolo_studio tavolo_alchimista tavolo_irregolare tavolo_rotto tavolo_banchetto sedia sgabello b_trono pedana_trono pedana_tonda panca panca_chiesa panca_rossa seggio letto letto_singolo letto_doppio letto_baldacchino pagliericcio giaciglio_pelliccia tappeto tappeto_tondo tappeto_strappato tappeto_ornato tappeto_ornato_blu passatoia pelle_orso libreria libreria_doppia scaffale armadio toletta stendardo telescopio sfera_armillare')],
+ 'Piccoli oggetti e resti':[O('Piccoli oggetti e resti','boccale piatto libro pila_libri ossa topo topi ragnatela roccia_candela cadavere cadavere_sangue cadavere_fianco cadavere_scheletro cadavere_telo')],
+ 'Sacro, magia e tesori':[O('Sacro, magia e tesori','altare altare_rituale altare_maggiore statua_guerriero statua_alata statua_re statua_orante statua_angelo sarcofago sarcofago_aperto sarcofago_scheletro sarcofago_mummia tomba_cavaliere lapide croce rune_lastra rune_riga rune_cerchio pietra_runica cerchio_magico cerchio_stella portale cristalli_viola cristalli_blu cristalli_verdi sfera_cristallo tesoro oro_mucchio oro_gemme b_monete scrigno_aperto scrigno_ferro b_baule_chiuso b_baule_aperto')],
+ 'Strutture e acqua':[O('Strutture e acqua','scalini scala_dritta scala_gomito scala_spirale scala_ferro scalone c_scala p_scalinata ponte ponte_assi ponte_pietra p_pontile p_passerella p_ormeggio p_gru grata colonna b_colonna colonna_caduta pilastro muro_pilastri macerie v_staccionata fontana c_fontana vasca_tonda pozzo v_pozzo fossa_pietra fossa_lava')],
+ 'Natura':[O('Natura','albero cespuglio tronco canneto roccia v_orto v_ninfea')],
+};
 const DECOG=['titolo','bussola'];
 const DOORG=[O('Porte','porta porta_ferro porta_pietra porta_doppia portone saracinesca porta_sbarre'),O('Passaggi','arco finestra botola'),O('Segrete','porta_segreta'),O('Porte aperte','porta_aperta porta_ferro_aperta porta_pietra_aperta porta_doppia_aperta portone_aperta saracinesca_aperta porta_sbarre_aperta porta_segreta_aperta botola_aperta')];
 { const seen=new Set([...[...Object.values(OBJG).flat(),...DOORG].flatMap(g=>g[1]),...DECOG]); const extra=Object.keys(OBJ).filter(k=>!seen.has(k)&&OBJ[k].cat!=='_nascosto'); if(extra.length)OBJG['Altro']=[['Altro',extra]]; }
@@ -86,7 +76,7 @@ const stepsOf=()=>ed.map.kind==='building'?STEPS_IN:STEPS_OUT;
 /* ---- pannello ---- */
 const el=(tag,cls,txt)=>{ const e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e; };
 let thumbQ=[],thumbT=false; const THUMBS={};
-function objThumb(type){ if(THUMBS[type])return THUMBS[type]; const o=Object.assign(mkObj(type),{seed:5}); const sn=SNOWENV,lv=LAVAENV,we=WEAR; SNOWENV=LAVAENV=false; WEAR=1; const sp=getSprite(o,1,false); SNOWENV=sn; LAVAENV=lv; WEAR=we; return THUMBS[type]=sp.cv.toDataURL(); }
+function objThumb(type){ if(THUMBS[type])return THUMBS[type]; const o=Object.assign(mkObj(type),{seed:5}); if(/^[vpc]_/.test(type))o.cut=true; const sn=SNOWENV,lv=LAVAENV,we=WEAR; SNOWENV=LAVAENV=false; WEAR=1; const sp=getSprite(o,1,false); SNOWENV=sn; LAVAENV=lv; WEAR=we; return THUMBS[type]=sp.cv.toDataURL(); }
 function thumbRun(){ if(thumbT)return; thumbT=true; setTimeout(()=>{ thumbT=false; const t0=Date.now(); while(thumbQ.length&&Date.now()-t0<60){ const [img,type]=thumbQ.shift(); if(img.isConnected)img.src=objThumb(type); } if(thumbQ.length)thumbRun(); },10); }
 function help(html){ const d=el('div','help'); d.innerHTML=html; $('#panel').appendChild(d); }
 function head(t){ $('#panel').appendChild(el('h4','',t)); }
@@ -117,12 +107,10 @@ const PANEL={
     pickBar(['Suolo','Chiazze','Sentieri'],t,n=>{ ed.sub.ter=n; renderPanel(); },true); ({'Suolo':soilCards,'Chiazze':patchCards,'Sentieri':trailCards})[t](); },
   acqua(){ help('Scegli, poi <b>trascina</b>: per un fiume o una rupe segui il percorso, per un lago allarga l’ovale.'); waterCards(); },
   natura(){ help(PLACE); searchBox(); if(searchResults())return; objGroups(OBJG['Natura']); },
-  oggetti(){ const names=azCat(['Accampamento','Rovine e tombe','Muri e recinti','Porte','Fuoco e luce','Librerie e casse','Tesori e magia','Tutti gli arredi']); const cur=ed.sub.ogg||names[0];
+  oggetti(){ const names=azCat([...Object.keys(OBJG),'Muri e recinti','Porte']); const cur=names.includes(ed.sub.ogg)?ed.sub.ogg:names[0];
     help(cur==='Muri e recinti'?'Scegli un materiale, poi <b>trascina</b> sulla mappa.':PLACE); searchBox(); if(searchResults())return; pickBar(names,cur,n=>{ ed.sub.ogg=n; renderPanel(); });
     if(cur==='Muri e recinti'){ wallPanel(); head('Pavimento (clicca dentro il recinto)'); cards(FLOORG.flatMap(g=>g[1]).map(([k,n])=>({key:k,img:'f_'+k,label:n,on:isOn('floor',k),click:()=>choose('floor',k,n)}))); }
     else if(cur==='Porte')objGroups(DOORG);
-    else if(cur==='Rovine e tombe')objGroups([...OBJG['Rovine'],...OBJG['Tombe e statue']]);
-    else if(cur==='Tutti gli arredi'){ const t=ed.sub.all||azCat(Object.keys(OBJG))[0]; head('Categoria'); pickBar(azCat(Object.keys(OBJG)),t,n=>{ ed.sub.all=n; renderPanel(); }); objGroups(OBJG[t]); }
     else objGroups(OBJG[cur]); },
   aspetto(){ help('Come si vede la mappa. Puoi cambiare quando vuoi: muri e oggetti restano dove sono.');
     const segm=(opts,cur,cb)=>{ const d=el('div','seg'); for(const [v,n] of opts){ const b=el('button',v===cur?'on':'',n); b.onclick=()=>{ cb(v); renderPanel(); }; d.appendChild(b); } $('#panel').appendChild(d); };
