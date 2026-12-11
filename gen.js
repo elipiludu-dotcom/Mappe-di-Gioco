@@ -7,7 +7,7 @@ const PRESETS={
     vulcano:{n:'Vulcano e lava',o:{fiume:true,ponte:true,sentiero:true,alberi:.12,massi:true,erba:'vulcano',fango:.25}},
   riva:{n:'Riva del lago',o:{lago:true,sentiero:true,alberi:.45,cespugli:true,fiori:true,massi:true,erba:'verde',fango:.4,sabbia:true}},
     accampamento:{n:'Accampamento',o:{falo:true,carro:true,sentiero:true,alberi:.5,cespugli:true,casse:true,erba:'verde',fango:.1}}},
-  building:{locanda:{n:'Locanda',stanze:5},casa:{n:'Casa',stanze:3,muri:'mattoni'}}
+  building:{locanda:{n:'Locanda',stanze:5},casa:{n:'Casa',stanze:3,muri:'intonaco'}}
 };
 let OCC=[]; let OBJS=[]; let UID=1;
 const free=(x,y,r,k=1)=>OCC.every(c=>Math.hypot(c[0]-x,c[1]-y)>(c[2]+r)*k);
@@ -88,7 +88,7 @@ function genBuilding(p){
     const size=vert?cand.w:cand.h; const pos=ri(MIN,size-MIN); let a,b; if(vert){ a={x:cand.x,y:cand.y,w:pos,h:cand.h}; b={x:cand.x+pos,y:cand.y,w:cand.w-pos,h:cand.h}; splits.push({vert:true,at:cand.x+pos,from:cand.y,len:cand.h}); } else { a={x:cand.x,y:cand.y,w:cand.w,h:pos}; b={x:cand.x,y:cand.y+pos,w:cand.w,h:cand.h-pos}; splits.push({vert:false,at:cand.y+pos,from:cand.x,len:cand.w}); }
     rects.splice(rects.indexOf(cand),1,a,b); }
   const walls=new Set(); const doors=[]; const key=s=>s.join(',');
-  const outM=MAT[o.muri]?o.muri:'pietra'; const inM=['legno','mattoni','pietra','pietra_sottile'].includes(outM)?outM:'pietra';
+  const outM=MAT[o.muri]?o.muri:'pietra'; const inM=['legno','mattoni','intonaco','pietra','pietra_sottile'].includes(outM)?outM:'pietra';
   const line=(vert,at,from,len,doorCells,mat)=>{ for(let i=0;i<len;i++){ if(doorCells.includes(i))continue; walls.add(key(vert?[at,from+i,at,from+i+1,mat]:[from+i,at,from+i+1,at,mat])); } };
   // contorno
   const big=outM==='pietra_spessa'; const dw=big?2:1; const fd=ri(2,bw-2-dw); const nd=loc&&R()<.6?ri(2,bw-3):-1;
@@ -134,7 +134,7 @@ function genBuilding(p){
     const nT=r.area>60?3:2; for(let i=0;i<nT;i++){ for(let t=0;t<30;t++){ const side=ri(0,3); let x,y; if(side===0){x=rnd(r.x+1,r.x+r.w-1);y=r.y+.3;} else if(side===1){x=rnd(r.x+1,r.x+r.w-1);y=r.y+r.h-.3;} else if(side===2){y=rnd(r.y+1,r.y+r.h-1);x=r.x+.3;} else {y=rnd(r.y+1,r.y+r.h-1);x=r.x+r.w-.3;}
         if(OBJS.some(q=>q.type==='torcia'&&Math.hypot(q.x-x,q.y-y)<3.2)||OBJS.some(q=>(q.type==='porta')&&Math.hypot(q.x-x,q.y-y)<1.1))continue; addObj('torcia',x,y,0); break; } } }
   // ingresso + esterno
-  addObj('scalini',bx+fd+dw/2,by+bh+(dw>1?1.35:1.0),90,{s:dw>1?1.9:1,len:44});
+  addObj('scalini',bx+fd+dw/2,by+bh+(dw>1?1.35:1.0),90,{len:dw>1?2:1});
   occupy(bx+fd+dw/2,by+bh+1.2,1.2);
   const tx=bx+fd+dw/2; g.trails.push({pts:[[tx,by+bh+.9],[tx+rnd(-1.5,1.5),by+bh+3],[tx+rnd(-3,3),H-1.5],[tx+rnd(-3,3),H+3]],w:64});
   const poly=smooth(g.trails[0].pts); for(let i=0;i<poly.length;i+=3)occupy(poly[i][0]/S,poly[i][1]/S,1.6);

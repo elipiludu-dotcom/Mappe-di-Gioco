@@ -5,7 +5,7 @@ const SLABP={lastre:{h:32,s:7,l:46,v:15,g:10},marmo:{h:40,s:5,l:77,v:8,g:7},ross
 function pavKind(pv,def){ if(!pv||pv==='auto')return def; if(pv==='assi')return 'wood'; if(pv==='terra')return 'dirt'; if(pv==='pietra')return 'lastre'; return pv; }
 function slabFn(kind){ const P=SLABP[kind];
   return (x,y)=>{ const u=Math.floor(x/S),v=Math.floor(y/S),fx=x/S-u,fy=y/S-v,h=hash2(u*7+3,v*13+5),h2=hash2(u*5+11,v*3+7);
-    const dl=Math.min(fx,fy)*S,dr=Math.min(1-fx,1-fy)*S,e=Math.min(dl,dr);
+    const wb=(vnoise(x*.05,y*.05,207)-.5)*3.2, dl=Math.min(fx,fy)*S+wb,dr=Math.min(1-fx,1-fy)*S-wb,e=Math.min(dl,dr);
     let L=P.l+(h-.5)*P.v, hue=P.h+(h2-.5)*6, sat=P.s;
     if(kind==='scacchi'){ L=((u+v)&1)?25+(h-.5)*9:63+(h-.5)*9; }
     const n1=vnoise(x*.05,y*.05,201),n2=vnoise(x*.2,y*.2,202),n3=vnoise(x*.9,y*.9,203);
@@ -15,10 +15,10 @@ function slabFn(kind){ const P=SLABP[kind];
     if(kind==='rossa'&&n1>.7)L+=6;
     let inner=false;
     if(kind==='marmo'||kind==='lastre'){ if(h>.62&&Math.abs(fx-.5)*S<.7)inner=true; else if(h<.18&&Math.abs(fy-.5)*S<.7)inner=true; }
-    if(kind==='losanghe'){ const d=Math.abs(fx-.5)+Math.abs(fy-.5); if(d<.2){ hue=225; sat=42; L=52+(n2-.5)*8; } else if(Math.abs(d-.29)<.022)L*=.45; }
+    if(kind==='losanghe'){ const d=Math.abs(fx-.5)+Math.abs(fy-.5); if(d<.2){ hue=225; sat=42; L=52+(n2-.5)*8; } else if(Math.abs(d-.29)<.022)L*=.6; }
     if(kind==='rilievi'){ const r=Math.hypot(fx-.5,fy-.5); if(Math.abs(r-.3)<.028||Math.abs(r-.13)<.026)L*=.6; else if(r<.3&&r>.13){ const a=Math.atan2(fy-.5,fx-.5); if(Math.cos(a*4)>.55)L*=.78; } }
-    const cr=Math.abs(vnoise(x*.05+h*9,y*.05,206)-.5); if(cr<.012&&h>.4)L*=.4;
-    if(e<1.5||inner)L=5+L*.1; else if(e<3.4){ L*=(dl<dr)?1.14:.76; }
+    const cr=Math.abs(vnoise(x*.05+h*9,y*.05,206)-.5); if(cr<.012&&h>.4)L*=.55;
+    if(inner)L*=.5; if(e<2.4){ L*=.5+.5*sm(clamp(e/2.4)); } else if(e<4.6){ L*=(dl<dr)?1+.12*(1-(e-2.4)/2.2):1-.2*(1-(e-2.4)/2.2); }
     if(h<.08&&kind!=='scacchi')L*=.88;
     return hsl2rgb(hue,sat,L); }; }
 // celle del pavimento (con le modifiche fatte stanza per stanza)
@@ -38,11 +38,11 @@ function drawFloors(c,W,H,floors){
   const wood=px.filter(f=>f.kind==='wood'), dirt=px.filter(f=>f.kind==='dirt'), cave=px.filter(f=>f.kind==='cave'), stone=px.filter(f=>f.kind==='stone');
   if(cave.length){ const t=textureRects(W,H,cave,(x,y)=>{ let L=24+fbm(x*.011,y*.011,4,71)*14+fbm(x*.08,y*.08,3,72)*8+(vnoise(x*.9,y*.9)-.5)*8; if(vnoise(x*.3,y*.3,73)>.86)L+=10; if(fbm(x*.025,y*.025,3,74)>.62)L-=6; return hsl2rgb(32+(fbm(x*.03,y*.03,2)-.5)*12,14,L); }); c.drawImage(t,0,0,W,H); }
   if(dirt.length){ const t=textureRects(W,H,dirt,(x,y)=>{ let L=26+fbm(x*.012,y*.012,4,61)*16+fbm(x*.09,y*.09,3,62)*9+(vnoise(x*.9,y*.9)-.5)*8; if(vnoise(x*.35,y*.35,63)>.84)L+=13; if(fbm(x*.03,y*.03,3,64)>.66)L-=6; return hsl2rgb(28+(fbm(x*.03,y*.03,2)-.5)*10,30,L); }); c.drawImage(t,0,0,W,H); }
-  if(wood.length){ const t=textureRects(W,H,wood,(x,y,r)=> r.dir==='h'?woodPixel(y,x,26,26,31,1,48):woodPixel(x,y,26,26,31,1,48)); c.drawImage(t,0,0,W,H); }
+  if(wood.length){ const t=textureRects(W,H,wood,(x,y,r)=> r.dir==='h'?woodPixel(y,x,6,33,54,1,34):woodPixel(x,y,6,33,54,1,34)); c.drawImage(t,0,0,W,H); }
   if(stone.length){ const t=bake(W,H,(x,y)=>flagH(x,y,36),(x,y)=>flagC(x,y,36,32,40,8,false),3,stone); c.drawImage(t,0,0,W,H); }
   for(const k of SLABK){ const rs=px.filter(f=>f.kind===k); if(rs.length){ const t=textureRects(W,H,rs,slabFn(k)); c.drawImage(t,0,0,W,H); } }
   for(const f of px){ if(SLABK.includes(f.kind))continue; c.save(); c.beginPath(); c.rect(f.x,f.y,f.w,f.h); c.clip();
-    const sn=Math.round(f.w*f.h/9000);
+    const sn=Math.round(f.w*f.h/(f.kind==='wood'?30000:9000));
     for(let i=0;i<sn;i++){ const x=f.x+R()*f.w,y=f.y+R()*f.h,r=rnd(14,50); const g=c.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,`rgba(10,5,0,${rnd(.08,.2)})`); g.addColorStop(1,'rgba(10,5,0,0)'); c.fillStyle=g; c.fillRect(x-r,y-r,r*2,r*2); }
     for(let i=0;i<f.w*f.h/1800;i++){ c.strokeStyle=`rgba(0,0,0,${rnd(.1,.28)})`; c.lineWidth=rnd(.5,1); const x=f.x+R()*f.w,y=f.y+R()*f.h,a=rnd(0,TAU),L=rnd(4,14); c.beginPath(); c.moveTo(x,y); c.lineTo(x+Math.cos(a)*L,y+Math.sin(a)*L); c.stroke(); }
     c.restore(); } }

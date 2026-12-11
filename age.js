@@ -1,10 +1,10 @@
 /* Invecchiamento di pavimenti e prato irregolare/dipinto (bozza) */
 function crackPath(c,x,y,a,L,w){ c.beginPath(); c.moveTo(x,y); let px=x,py=y; const n=Math.max(4,Math.round(L/9)); const br=[]; for(let i=0;i<n;i++){ a+=rnd(-.55,.55); const l=L/n*rnd(.6,1.3); px+=Math.cos(a)*l; py+=Math.sin(a)*l; c.lineTo(px,py); if(R()<.22)br.push([px,py,a+rnd(-1.2,1.2)*(R()<.5?1:-1)]); } c.stroke(); return br; }
 function ageFloors(c,W,H,map,fl,strength=1){
-  if(!fl.length)return; const px=fl.map(f=>({x:f.x*S,y:f.y*S,w:f.w*S,h:f.h*S})); const walls=map.ground.walls||[];
+  if(!fl.length)return; const px=fl.map(f=>({x:f.x*S,y:f.y*S,w:f.w*S,h:f.h*S,kind:f.kind})); const walls=map._sw||map.ground.walls||[];
   c.save(); c.beginPath(); for(const f of px)c.rect(f.x,f.y,f.w,f.h); c.clip();
   // 1) sporco e macchie a grande scala (per pixel, solo sui pavimenti)
-  const t=textureRects(W,H,px,(x,y)=>{ const a=fbm(x*.011,y*.011,4,81),b=fbm(x*.04,y*.04,3,82),d=vnoise(x*.7,y*.7,83); let dark=Math.max(0,(a-.42)*1.25)+Math.max(0,(b-.55)*.9); dark=Math.min(.5,dark*strength*1.1+.06); const damp=Math.max(0,fbm(x*.016,y*.016,3,84)-.6)*3.2*strength; const sp=d>.93?.12:0;
+  const t=textureRects(W,H,px,(x,y,rr0)=>{ const wd=rr0.kind==='wood'?.18:1; const a=fbm(x*.011,y*.011,4,81),b=fbm(x*.04,y*.04,3,82),d=vnoise(x*.7,y*.7,83); let dark=Math.max(0,(a-.42)*1.25)+Math.max(0,(b-.55)*.9); dark=Math.min(.5,(dark*strength*1.1+.06)*wd); const damp=Math.max(0,fbm(x*.016,y*.016,3,84)-.6)*3.2*strength; const sp=d>.93?.12:0;
     const r=18-damp*20,g=14+damp*6,bl=8-damp*6; return [r,g,Math.max(0,bl),Math.round(Math.min(.75,dark+sp+damp*.3)*255)]; }); c.drawImage(t,0,0,W,H);
   // 2) occlusione ambientale lungo i muri
   c.save(); c.lineCap='round'; for(const w of walls){ c.filter='blur('+(9*K)+'px)'; c.strokeStyle='rgba(8,4,0,.55)'; c.lineWidth=30; c.beginPath(); c.moveTo(w[0]*S,w[1]*S); c.lineTo(w[2]*S,w[3]*S); c.stroke(); } c.filter='none'; c.restore();

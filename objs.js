@@ -51,13 +51,18 @@ const OBJ={
 const CATS=['Locanda','Porte','Natura','Rovine','Decorazioni'];
 // elementi ritagliabili (arredi in scala)
 const CUTOUT=['tavolo_alchimista','tavolo_studio','rastrelliera','sacchi','barile','sgabello','scrigno_aperto','tesoro','libro','candela','tavolo_tondo','tavolo_lungo','sedia','botte','cassa','letto','tappeto','baule','camino','scaffale','scalini','boccale','piatto','porta','pozzo','tronco','carro','roccia','falo'];
+// contorni scuri e netti -> ombra morbida (niente stile fumetto)
+function darkOf(st){ if(typeof st!=='string')return null; let m=st.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)$/); if(m)return [+m[1],+m[2],+m[3],m[4]==null?1:+m[4]]; m=st.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i); if(m){ let h=m[1]; if(h.length===3)h=h.split('').map(x=>x+x).join(''); return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16),1]; } return null; }
+function softOutlines(c){ const P=CanvasRenderingContext2D.prototype;
+  const wrap=(fn)=>function(){ const d=darkOf(this.strokeStyle); if(d&&Math.max(d[0],d[1],d[2])<75&&d[3]>.5&&this.lineWidth>=.9){ const ss=this.strokeStyle,lw=this.lineWidth; this.strokeStyle='rgba('+d[0]+','+d[1]+','+d[2]+','+(d[3]*.32)+')'; this.lineWidth=lw*.8; const r=fn.apply(this,arguments); this.strokeStyle=ss; this.lineWidth=lw; return r; } return fn.apply(this,arguments); };
+  c.stroke=wrap(P.stroke); c.strokeRect=wrap(P.strokeRect); }
 const spriteCache=new Map();
 function objExt(o){ const d=OBJ[o.type]; const e=d.ext(o); const s=o.s||1; return [e[0]*s,e[1]*s]; }
 function getSprite(o,k,shadows=false){
   const d=OBJ[o.type]; const [ex,ey]=d.ext(o);
-  const key=[o.type,o.seed,o.pal,o.r,o.len,o.T,o.open,o.flip,o.wid,o.fiori,o.moss,o.chairs,o.text,o.sub,o.w,o.font,o.pg,o.fs,k,shadows,SNOWENV,LAVAENV].join('|');
+  const key=[o.type,o.seed,o.pal,o.r,o.len,o.T,o.open,o.flip,o.wid,o.fiori,o.moss,o.chairs,o.text,o.sub,o.w,o.font,o.pg,o.fs,k,shadows,SNOWENV,LAVAENV,typeof WEAR==='number'?WEAR:1].join('|');
   let e=spriteCache.get(key); if(e)return e;
   const pk=K,pr=R; K=k; initTextures(); GL.shadows=shadows; R=mulberry(o.seed||1);
-  const cv=newCanvas(ex*2,ey*2),c=ctxOf(cv); c.translate(ex,ey); d.draw(c,o);
+  const cv=newCanvas(ex*2,ey*2),c=ctxOf(cv); c.translate(ex,ey); softOutlines(c); d.draw(c,o);
   GL.shadows=true; K=pk; R=pr; initTextures();
   e={cv,ex,ey}; spriteCache.set(key,e); if(spriteCache.size>400)spriteCache.delete(spriteCache.keys().next().value); return e; }

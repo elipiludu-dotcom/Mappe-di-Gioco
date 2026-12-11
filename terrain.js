@@ -4,6 +4,7 @@ const MAT={
   pietra:{n:'Pietra',T:21,kind:'stone',cs:15},
   pietra_spessa:{n:'Pietra spessa (castello)',T:38,kind:'stone',cs:22},
   mattoni:{n:'Mattoni',T:20,kind:'brick'},
+  intonaco:{n:'Intonacato',T:20,kind:'plaster'},
   legno:{n:'Legno',T:19,kind:'wood'},
   palizzata:{n:'Palizzata di tronchi',T:17,kind:'logs'},
   secco:{n:'Muretto a secco',T:15,kind:'dry'},
@@ -26,16 +27,27 @@ function wallMasked(c,segs,W,H,mat){
   if(m.kind==='brick'){
     const info=(gx,gy)=>{ const row=Math.floor(gy/8),off=(row&1)*9,u=(((gx+off)%18)+18)%18,v=((gy%8)+8)%8; return [u<1.5||v<1.5,hash2(Math.floor((gx+off)/18),row)]; };
     hf=(x,y,dx,dy)=>{ const i=dy*Wd+dx; if(A[i]<.01)return 0; const [mo]=info(x+x0,y+y0); return Math.pow(B[i],1.5)*(mo?.5:1)*(.88+.12*vnoise((x+x0)*.5,(y+y0)*.5))+P[i]*.2; };
-    cf=(x,y,hh,dx,dy)=>{ const i=dy*Wd+dx; if(A[i]<.01)return [0,0,0,0]; const gx=x+x0,gy=y+y0,[mo,id]=info(gx,gy); const L=36+(id-.5)*16+(fbm(gx*.12,gy*.12,3)-.5)*10+(vnoise(gx*.9,gy*.9)-.5)*6; const col=mo?hsl2rgb(36,10,50+(id-.5)*10):hsl2rgb(8+id*16,46+id*10,L); return [col[0],col[1],col[2],A[i]*255]; };
+    cf=(x,y,hh,dx,dy)=>{ const i=dy*Wd+dx; if(A[i]<.01)return [0,0,0,0]; const gx=x+x0,gy=y+y0,[mo,id]=info(gx,gy); const L=36+(id-.5)*16+(fbm(gx*.12,gy*.12,3)-.5)*10+(vnoise(gx*.9,gy*.9)-.5)*6; const col=mo?hsl2rgb(34,10,36+(id-.5)*10):hsl2rgb(10+id*12,28+id*8,L*.86); return [col[0],col[1],col[2],A[i]*255]; };
   } else if(m.kind==='cave'){
     const ed=(gx,gy,i)=>sm(clamp((BL[i]-(.5+(fbm(gx*.045,gy*.045,3,70)-.5)*.55))/.16));
     hf=(x,y,dx,dy)=>{ const i=dy*Wd+dx; if(A[i]<.01)return 0; const gx=x+x0,gy=y+y0; const [f1,f2]=worley(gx,gy,34); return ed(gx,gy,i)*(.55+.45*sm(clamp((f2-f1)*.5/6)))*(.8+.2*fbm(gx*.1,gy*.1,3)); };
     cf=(x,y,hh,dx,dy)=>{ const i=dy*Wd+dx; if(A[i]<.01)return [0,0,0,0]; const gx=x+x0,gy=y+y0; const al=ed(gx,gy,i); if(al<=0)return [0,0,0,0]; const [f1,f2,id]=worley(gx,gy,34); let L=24+(id-.5)*14+(fbm(gx*.08,gy*.08,4)-.5)*20+(vnoise(gx*.8,gy*.8)-.5)*7; if((f2-f1)<2.4)L*=.5; const col=hsl2rgb(28+(id-.5)*16,9+id*6,L); return [col[0],col[1],col[2],al*255]; };
+  } else if(m.kind==='plaster'){
+    hf=(x,y,dx,dy)=>{ const i=dy*Wd+dx; if(A[i]<.01)return 0; const gx=x+x0,gy=y+y0; const ch=Math.max(0,fbm(gx*.02,gy*.02,3,41)-.6)*3; return Math.pow(B[i],1.5)*(.9+.1*vnoise(gx*.4,gy*.4))-ch*.18+P[i]*.2; };
+    cf=(x,y,hh,dx,dy)=>{ const i=dy*Wd+dx; if(A[i]<.01)return [0,0,0,0]; const gx=x+x0,gy=y+y0; const n1=fbm(gx*.03,gy*.03,4,42),n2=vnoise(gx*.8,gy*.8,43);
+      let L=70+(n1-.5)*16+(n2-.5)*8; let col=hsl2rgb(40+(fbm(gx*.015,gy*.015,2,44)-.5)*14,22+n1*10,L);
+      const ch=fbm(gx*.025,gy*.025,3,45)+(vnoise(gx*.35,gy*.35,46)-.5)*.14; if(ch>.66){ const bk=hsl2rgb(14+vnoise(gx*.2,gy*.2,47)*18,40,40+(vnoise(gx*.5,gy*.5,48)-.5)*16); const t2=sm(clamp((ch-.66)/.03)); col=[col[0]+(bk[0]-col[0])*t2,col[1]+(bk[1]-col[1])*t2,col[2]+(bk[2]-col[2])*t2]; if(t2>.3&&t2<1){ col=[col[0]*.6,col[1]*.6,col[2]*.6]; } }
+      const cr=Math.abs(vnoise(gx*.07,gy*.05,49)-.5); if(cr<.012){ col=[col[0]*.5,col[1]*.5,col[2]*.5]; }
+      const st=Math.max(0,fbm(gx*.02,gy*.02,3,50)-.62)*3; col=[col[0]*(1-st*.5),col[1]*(1-st*.5),col[2]*(1-st*.5)];
+      return [col[0],col[1],col[2],A[i]*255]; };
   } else {
-    hf=(x,y,dx,dy)=>{ const i=dy*Wd+dx; if(A[i]<.01)return 0; const gx=x+x0,gy=y+y0; const [f1,f2]=worley(gx*.9+(fbm(gx*.05,gy*.05,2)-.5)*5,gy,cs); const e=(f2-f1)*.5; return Math.pow(B[i],1.6)*(.55+.45*sm(clamp(e/3.2)))+P[i]*.28; };
-    cf=(x,y,hh,dx,dy)=>{ const i=dy*Wd+dx; if(A[i]<.01)return [0,0,0,0]; const gx=x+x0,gy=y+y0; const [f1,f2,id]=worley(gx*.9+(fbm(gx*.05,gy*.05,2)-.5)*5,gy,cs); const e=(f2-f1)*.5;
-      let L=42+(id-.5)*30+(fbm(gx*.14,gy*.14,3)-.5)*14+(vnoise(gx*.9,gy*.9)-.5)*8+P[i]*6; if(e<1.2)L*=.4; const mo=clamp((fbm(gx*.03,gy*.03,3,9)-.6)*4)*(1-B[i]*.5); const c0=hsl2rgb(30+(id-.5)*34,7+id*5,L),g=hsl2rgb(95,38,24+L*.2);
-      return [c0[0]+(g[0]-c0[0])*mo*.8,c0[1]+(g[1]-c0[1])*mo*.8,c0[2]+(g[2]-c0[2])*mo*.8,A[i]*255]; };
+    // pietre sbozzate: blocchi irregolari di spessori diversi, giunti scuri morbidi
+    hf=(x,y,dx,dy)=>{ const i=dy*Wd+dx; if(A[i]<.01)return 0; const gx=x+x0,gy=y+y0; const big=fbm(gx*.018,gy*.018,3,51)>.5; const wv=(fbm(gx*.05,gy*.05,2)-.5)*6; const [f1,f2]=worley((gx+wv)*(big?.8:1.05),gy+wv*.6,big?cs*1.7:cs*1.05); const e=(f2-f1)*.5; return Math.pow(B[i],1.5)*(.5+.5*sm(clamp(e/3.6)))+P[i]*.28; };
+    cf=(x,y,hh,dx,dy)=>{ const i=dy*Wd+dx; if(A[i]<.01)return [0,0,0,0]; const gx=x+x0,gy=y+y0; const big=fbm(gx*.018,gy*.018,3,51)>.5; const wv=(fbm(gx*.05,gy*.05,2)-.5)*6; const [f1,f2,id]=worley((gx+wv)*(big?.8:1.05),gy+wv*.6,big?cs*1.7:cs*1.05); const e=(f2-f1)*.5;
+      let L=40+(id-.5)*24+(fbm(gx*.1,gy*.1,3)-.5)*12+(vnoise(gx*.9,gy*.9)-.5)*7+P[i]*3; L*=(.5+.5*sm(clamp(e/3.2)));
+      const mo=clamp((fbm(gx*.03,gy*.03,3,9)-.62)*4)*(1-B[i]*.5); const c0=hsl2rgb(32+(id-.5)*30,7+id*7,L),g=hsl2rgb(95,34,24+L*.2);
+      const st=Math.max(0,fbm(gx*.025,gy*.025,3,52)-.6)*2.6; const dk=1-st*.3;
+      return [(c0[0]+(g[0]-c0[0])*mo*.7)*dk,(c0[1]+(g[1]-c0[1])*mo*.7)*dk,(c0[2]+(g[2]-c0[2])*mo*.7)*dk,A[i]*255]; };
   }
   c.drawImage(bake(bw,bh,hf,cf,3.4),x0,y0,bw,bh); }
 function wallVector(c,segs,mat){
@@ -49,8 +61,8 @@ function wallVector(c,segs,mat){
     else if(m.kind==='dry'){ for(const row of [-1,1])for(let t=-3;t<=L+3;t+=9.5){ const [qx,qy]=at(t); const o2=hor?[0,row*3.4]:[row*3.4,0]; rock(c,qx+o2[0]+rnd(-1.5,1.5),qy+o2[1]+rnd(-1.5,1.5),rnd(6,8.2),{moss:R()<.12}); } for(let t=0;t<=L;t+=14){ const [qx,qy]=at(t); rock(c,qx,qy,rnd(6.5,8.5)); } }
     else if(m.kind==='hedge'){ for(let t=-4;t<=L+4;t+=10){ const [qx,qy]=at(t); treeShadow(c,qx,qy,12); } for(let t=-4;t<=L+4;t+=10){ const [qx,qy]=at(t); tree(c,qx+rnd(-1,1),qy+rnd(-1,1),rnd(13,15.5),{hue:92+rnd(-6,8),sat:44,lum:21}); } } } }
 function drawWallsAll(c,segs,W,H){ if(!segs.length)return; R=mulberry(77); const G={}; for(const s of segs){ const mat=MAT[s[4]]?s[4]:'pietra'; (G[mat]=G[mat]||[]).push(s); }
-  const order=['siepe','secco','pietra_sottile','pietra','mattoni','legno','palizzata','grotta','pietra_spessa'];
-  for(const mat of order){ if(!G[mat])continue; if(['stone','brick','cave'].includes(MAT[mat].kind))wallMasked(c,G[mat],W,H,mat); else wallVector(c,G[mat],mat); } }
+  const order=['siepe','secco','pietra_sottile','pietra','mattoni','intonaco','legno','palizzata','grotta','pietra_spessa'];
+  for(const mat of order){ if(!G[mat])continue; if(['stone','brick','cave','plaster'].includes(MAT[mat].kind))wallMasked(c,G[mat],W,H,mat); else wallVector(c,G[mat],mat); } }
 
 /* ---- terreno di base ---- */
 function drawBase(c,W,H,kind){

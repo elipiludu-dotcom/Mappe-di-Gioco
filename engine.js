@@ -58,18 +58,22 @@ function alphaOf(cv){ const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.h
 /* ---------- texture di base ---------- */
 let TX={}; const TXC={};
 function woodPixel(x,y,pw,hue,base,salt,sat){
+  // assi sottili, venature fini, giunti netti: legno realistico visto dall'alto
   const pi=Math.floor(x/pw),px=x-pi*pw;
-  const segLen=150+hash2(pi,salt+9)*220, off=hash2(pi,salt+13)*500, si=Math.floor((y+off)/segLen), sy=(y+off)-si*segLen;
+  const segLen=62+hash2(pi,salt+9)*58, off=hash2(pi,salt+13)*400, si=Math.floor((y+off)/segLen), sy=(y+off)-si*segLen;
   const pid=hash2(pi*7+si*13,salt+21), pid2=hash2(pi*11+si*3,salt+22);
-  let L=base+(pid-.5)*16, hh=hue+(pid2-.5)*10, s=sat+pid2*12;
-  const gx=px+pid*90, gy=y+pid2*300;
-  const g=fbm(gx*.16,gy*.011,3,salt), ring=Math.sin(px*.5+g*7+pid*20)*.5+.5, fib=vnoise(gx*1.7,gy*.06,salt+3);
-  L+=(ring-.5)*7+(g-.5)*16+(fib-.5)*7;
-  const wear=fbm(x*.017,y*.017,3,salt+40); L-=Math.max(0,wear-.5)*40;
-  const k=vnoise(x*.05+salt,y*.05); if(k>.93){ L-=10*(k-.93)/.07; }
-  const e=Math.min(px,pw-px); if(e<1.1)L*=.28; else if(e<2.4)L*=.7; else if(e<3.6)L+=3;
-  const ej=Math.min(sy,segLen-sy); if(ej<1.3)L*=.28; else if(ej<3)L*=.75;
-  return hsl2rgb(hh,s,L); }
+  let L=base+(pid-.5)*11, hh=hue+(pid2-.5)*7, s=sat+(pid2-.5)*10;
+  const gx=px+pid*70, gy=y+pid2*260;
+  const g=fbm(gx*.1,gy*.012,3,salt);
+  const ring=Math.sin(gx*(2.2/pw*3)+g*9+pid*20)*.5+.5;           // anelli di crescita
+  const fib=vnoise(gx*2.6,gy*.07,salt+3), fib2=vnoise(gx*5.5,gy*.2,salt+4);    // fibre lunghe e fini
+  L+=(ring-.5)*5+(g-.5)*9+(fib-.5)*9+(fib2-.5)*5;
+  const pore=vnoise(x*1.9,y*.7,salt+7); if(pore>.84)L-=7*(pore-.84)/.16;
+  const wear=fbm(x*.02,y*.02,3,salt+40); L-=Math.max(0,wear-.55)*18;
+  const k=vnoise(x*.09+salt,y*.09); if(k>.95){ L-=14*(k-.95)/.05; }                // nodi
+  const e=Math.min(px,pw-px); if(e<.3)L*=.32; else if(e<.8)L*=.72; else if(e<1.5&&px<pw/2)L+=4; 
+  const ej=Math.min(sy,segLen-sy); if(ej<.35)L*=.34; else if(ej<.9)L*=.78;
+  return hsl2rgb(hh,Math.max(8,s),Math.max(4,L)); }
 function woodTex(w,h,o={}){ const pw=o.pw||26,hue=o.hue||26,base=o.l||30,salt=o.salt||0,sat=o.s||48; return texture(w,h,(x,y)=>woodPixel(x,y,pw,hue,base,salt,sat)); }
 function flagH(x,y,cs){ const [f1,f2]=worley(x+(fbm(x*.03,y*.03,2)-.5)*16,y+(fbm(x*.03+9,y*.03,2)-.5)*16,cs); return sm(clamp((f2-f1)*.5/5))*(.8+.2*fbm(x*.1,y*.1,3)); }
 function flagC(x,y,cs,hue,base,sat,moss){ const [f1,f2,id]=worley(x+(fbm(x*.03,y*.03,2)-.5)*16,y+(fbm(x*.03+9,y*.03,2)-.5)*16,cs);
@@ -83,7 +87,7 @@ function clothTex(w,h,hue,s,l){ return texture(w,h,(x,y)=>{ const wv=Math.sin(x*
 function rockTex(w,h){ return bake(w,h,(x,y)=>fbm(x*.07,y*.07,4,3),(x,y,hh)=>{ const n=fbm(x*.05,y*.05,4,4); return hsl2rgb(36+n*16,7+n*6,34+n*28+(vnoise(x*.8,y*.8)-.5)*8); },3.2); }
 function initTextures(){
   if(TXC[K]){ TX=TXC[K]; return; }
-  TX={ wood:woodTex(420,420,{pw:13,hue:25,l:29,salt:2}), wood2:woodTex(420,420,{pw:15,hue:30,l:36,salt:3}),
+  TX={ wood:woodTex(420,420,{pw:5,hue:21,l:23,s:34,salt:2}), wood2:woodTex(420,420,{pw:6,hue:26,l:31,s:38,salt:3}),
        bark:barkTex(200,300), cobble:flagTex(360,360,{cs:24,hue:36,l:42,moss:true}), flag:flagTex(300,300,{cs:36,hue:32,l:40}),
        redCloth:clothTex(200,200,4,52,28), cream:clothTex(200,200,40,22,72), rock:rockTex(300,300) };
   TXC[K]=TX; }
@@ -103,7 +107,7 @@ function solid(c,pathFn,o={}){
   if(o.after)o.after();
   if(!o.noBevel){ c.save(); c.lineWidth=1.6; c.translate(1.6,1.6); c.strokeStyle='rgba(255,236,200,.34)'; pathFn(); c.stroke(); c.restore(); c.save(); c.lineWidth=1.8; c.translate(-1.8,-1.8); c.strokeStyle='rgba(0,0,0,.42)'; pathFn(); c.stroke(); c.restore(); }
   c.restore();
-  c.save(); pathFn(); c.lineJoin='round'; c.lineWidth=(o.lw??1.3)*1.7; c.strokeStyle='rgba(8,5,2,.94)'; c.stroke(); c.restore(); }
+  c.save(); pathFn(); c.lineJoin='round'; c.lineWidth=(o.lw??1.3)*1.1; c.strokeStyle='rgba(14,8,3,.34)'; c.stroke(); c.restore(); }
 function softShadow(c,fn,blur=9,a=.55,dx=4,dy=6){ if(!GL.shadows)return; c.save(); c.shadowColor=`rgba(0,0,0,${a})`; c.shadowBlur=blur*K; c.shadowOffsetX=dx*K; c.shadowOffsetY=dy*K; c.fillStyle='#000'; fn(); c.fill(); c.restore(); }
 
 /* ---------- terreni ---------- */
@@ -125,7 +129,7 @@ function drawFloors(c,W,H,floors){
   const wood=px.filter(f=>f.kind==='wood'), dirt=px.filter(f=>f.kind==='dirt'), cave=px.filter(f=>f.kind==='cave'), stone=px.filter(f=>f.kind!=='wood'&&f.kind!=='dirt'&&f.kind!=='cave');
   if(cave.length){ const t=textureRects(W,H,cave,(x,y)=>{ let L=24+fbm(x*.011,y*.011,4,71)*14+fbm(x*.08,y*.08,3,72)*8+(vnoise(x*.9,y*.9)-.5)*8; if(vnoise(x*.3,y*.3,73)>.86)L+=10; if(fbm(x*.025,y*.025,3,74)>.62)L-=6; return hsl2rgb(32+(fbm(x*.03,y*.03,2)-.5)*12,14,L); }); c.drawImage(t,0,0,W,H); }
   if(dirt.length){ const t=textureRects(W,H,dirt,(x,y)=>{ let L=26+fbm(x*.012,y*.012,4,61)*16+fbm(x*.09,y*.09,3,62)*9+(vnoise(x*.9,y*.9)-.5)*8; if(vnoise(x*.35,y*.35,63)>.84)L+=13; if(fbm(x*.03,y*.03,3,64)>.66)L-=6; return hsl2rgb(28+(fbm(x*.03,y*.03,2)-.5)*10,30,L); }); c.drawImage(t,0,0,W,H); }
-  if(wood.length){ const t=textureRects(W,H,wood,(x,y,r)=> r.dir==='h'?woodPixel(y,x,26,26,31,1,48):woodPixel(x,y,26,26,31,1,48)); c.drawImage(t,0,0,W,H); }
+  if(wood.length){ const t=textureRects(W,H,wood,(x,y,r)=> r.dir==='h'?woodPixel(y,x,6,32,53,1,34):woodPixel(x,y,6,32,53,1,34)); c.drawImage(t,0,0,W,H); }
   if(stone.length){ const t=bake(W,H,(x,y)=>flagH(x,y,36),(x,y)=>flagC(x,y,36,32,40,8,false),3,stone); c.drawImage(t,0,0,W,H); }
   for(const f of px){ c.save(); c.beginPath(); c.rect(f.x,f.y,f.w,f.h); c.clip();
     const sn=Math.round(f.w*f.h/9000);

@@ -99,7 +99,7 @@ function genHouseLike(p,tipo){
     for(const sd of [-1,1])for(let k=0;k<4;k++){ addObj('panca',cx+sd*(aw/2+1.6),by+4+k*2,0,{len:2}); } addObj('tappeto',cx,by+bh/2+1.5,90,{s:1.1});
     for(let k=0;k<3;k++){ doorAt(bx,by+3.5+k*3.6,90,'finestra',30,mat); doorAt(bx+bw,by+3.5+k*3.6,90,'finestra',30,mat); }
     for(const sd of [-1,1])for(let k=0;k<2;k++)addObj('colonna',cx+sd*(aw/2+3.6),by+4.6+k*4,0); torchesIn(room,4); }
-  if(tipo==='cappella'||tipo==='magazzino'||tipo==='stalla')addObj('scalini',dx,by+bh+(wide?1.35:1.0),90,{s:wide?1.9:1,len:44});
+  if(tipo==='cappella'||tipo==='magazzino'||tipo==='stalla')addObj('scalini',dx,by+bh+(wide?1.35:1.0),90,{len:wide?2:1});
   m.opts=Object.assign({},m.opts); exteriorTail(m,o,W,H,bx,by,bw,bh,dx,{wide});
   m.objects=OBJS; return m; }
 
