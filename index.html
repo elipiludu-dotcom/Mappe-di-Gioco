@@ -103,14 +103,19 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 <p class="hint" id="nmInfo"></p></div></div></section>
 
 <section class="view" id="v-city"><div class="top"><h2>Città e regioni</h2><button class="btn" id="ctBlank" title="Un foglio vuoto da disegnare a mano nell'editor">▢ Tela vuota</button></div>
-<p class="hint" style="margin:-8px 0 14px">Mappa panoramica su un solo foglio (A4 o A3). Scegli i parametri, genera, poi ritocca a mano: non è legata alle mappe in scala di gioco.</p>
-<div class="cityw"><div class="cityl"><div class="card"><div class="chips" id="ctTabs" style="margin-bottom:12px"></div><div id="ctBody"></div><div style="margin-top:12px"><button class="btn sm" id="ctReset">Ripristina i valori iniziali</button></div></div></div>
-<div class="cityr"><input type="text" id="ctName" placeholder="Nome della mappa" value="Città" style="width:100%;margin-bottom:10px">
-<div class="prev" id="ctPrev" style="min-height:300px"><div class="hint" style="padding:110px 10px">Scegli i parametri a sinistra, poi premi «Aggiorna anteprima».</div></div>
-<p class="hint" id="ctHint"></p>
-<div class="wbar"><button class="btn big pri" id="ctUpd">↻ Aggiorna anteprima</button><button class="btn big" id="ctVar">🎲 Un'altra variante</button></div>
-<div class="wbar"><button class="btn big" id="ctEdit" disabled>✏️ Ritocca a mano</button><button class="btn big" id="ctSave" disabled>💾 Salva</button></div>
-<div class="wbar"><button class="btn big" id="ctA4" disabled>🖨 PDF A4 (un foglio)</button><button class="btn big" id="ctA3" disabled>🖨 PDF A3 (un foglio)</button></div></div></div></section>
+<div class="wz"><div class="wzleft">
+<div id="ctWiz"><div class="wsteps" id="ctSteps"></div><div id="ctBody"></div>
+<div class="wnav"><button class="btn big" id="ctBack">← Indietro</button><button class="btn pri big" id="ctNext">Avanti →</button></div>
+<button class="wgo" id="ctGo">✨ Genera la mappa</button>
+<p class="hint" style="margin-top:12px"><b>Prima:</b> scegli nei passi 1-6 e premi «Genera». <b>Dopo:</b> varianti, ritocco a mano e stampa.</p>
+<button class="btn sm" id="ctReset" style="margin-top:6px">Ricomincia da capo</button></div>
+<div id="ctAfter" style="display:none"><div class="wq">La tua mappa è pronta</div><p class="hint">Se non ti convince, fanne un'altra variante o torna ai passi per cambiare le scelte. Poi ritocca a mano, salva e stampa.</p>
+<input type="text" id="ctName" value="Città" placeholder="Nome della mappa" style="width:100%;margin:8px 0">
+<div class="wbar"><button class="btn big pri" id="ctVar">🎲 Un'altra variante</button><button class="btn big" id="ctChange">← Cambia le scelte</button></div>
+<div class="wsub">Poi</div><div class="wbar"><button class="btn big" id="ctEdit">✏️ Ritocca a mano</button><button class="btn big" id="ctSave">💾 Salva</button></div>
+<div class="wbar"><button class="btn big" id="ctA4">🖨 PDF A4 (un foglio)</button><button class="btn big" id="ctA3">🖨 PDF A3 (un foglio)</button></div>
+<p class="hint" style="margin-top:12px">Ogni quadretto della griglia vale 5 piedi (1,5 m), solo come riferimento. Nell'editor puoi spostare, togliere e aggiungere pezzi e tracciare sentieri e fiumi.</p></div>
+</div><div class="wzright"><div class="prev" id="ctPrev" style="min-height:300px"></div></div></div></section>
 
 <section class="view" id="v-editor">
 <div class="edmain"><div class="bar"><button class="btn sm" id="bHome">← Le mie mappe</button><input type="text" id="edName" style="width:210px"><span style="flex:1"></span><button class="btn sm" id="bUndo">↶ Annulla</button><button class="btn sm" id="bRedo">↷ Ripeti</button><button class="btn" id="bSave">Salva</button><button class="btn pri" id="bPrint">Stampa…</button></div>
