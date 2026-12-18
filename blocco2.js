@@ -38,7 +38,7 @@ Object.assign(PRESETS.building,{
   torre_studio:{n:'Torre: studio del mago',tipo:'fisso',stanze:1,muri:'castello',misura:[16,16]},
   torre_vedetta:{n:'Torre: vedetta',tipo:'fisso',stanze:1,muri:'castello',misura:[16,16]},
   torre_cella:{n:'Torre: cella in cima',tipo:'fisso',stanze:1,muri:'castello',misura:[16,16]},
-  cattedrale:{n:'Cattedrale nella neve',tipo:'fisso',stanze:5,muri:'castello',misura:[30,40]}
+  cattedrale:{n:'Cattedrale',tipo:'fisso',stanze:5,muri:'castello',misura:[30,40]}
 });
 function base2(p,erba){ const [W,H]=PRESETS.building[p.preset].misura; const m=newG4({...p,w:W,h:H},erba).m; const g=m.ground; g.water=[]; g.trails=[]; g.patches=[]; g.walls=[]; g.floors=[]; m.showDif=false;
   const add=(type,x,y,rot=0,e={})=>{ const o=Object.assign({id:UID++,type,x,y,rot,s:1,seed:ri(1,1e5)},e); OBJS.push(o); return o; };
@@ -52,7 +52,7 @@ function flipMap(m){ const W=m.w,g=m.ground,fx=x=>+(W-x).toFixed(3);
   for(const o of m.objects){ o.x=fx(o.x); o.rot=(360-(o.rot||0))%360; }
   if(m.torre){ const mp=[0,7,6,5,4,3,2,1]; m.torre.oct=[1,0,7,6,5,4,3,2].map(i=>[fx(m.torre.oct[i][0]),m.torre.oct[i][1]]); m.torre.slits=m.torre.slits.map(i=>mp[i]); } }
 
-function genCastle(p){ const {m,g,add,L}=base2(p,'terra');
+function genCastle(p){ const {m,g,add,L}=base2(p,(p.opts&&p.opts.erba)||'terra');
   const oct=(cx,cy,a=3,k=1.75)=>[[cx-a+k,cy-a],[cx+a-k,cy-a],[cx+a,cy-a+k],[cx+a,cy+a-k],[cx+a-k,cy+a],[cx-a+k,cy+a],[cx-a,cy+a-k],[cx-a,cy-a+k]];
   const F=(x,y,w,h,kind,poly)=>({x,y,w,h,kind,dir:'h',poly}); const turr=[[4,4],[26,4],[4,18],[26,18]];
   g.floors=[F(0,18,30,4,'stone'),F(4,4,7,7,'rossa'),F(4,11,7,7,'lastre'),F(11,4,8,11,'losanghe'),F(11,15,8,3,'chiara'),F(19,4,7,7,'parquet'),F(19,11,7,7,'marmo'),...turr.map(([x,y])=>F(x-3,y-3,6,6,'chiara',oct(x,y)))];
@@ -99,7 +99,7 @@ function genTower(p){ const piano={torre_studio:0,torre_vedetta:1,torre_cella:2}
     add('gabbia',12,5.2); add('ceppi',6,10,j(60)); add('banco_ferri',5,12.2,40); add('cassa_rotta',10.5,12.5,j(40)); add('macerie',9.5,8.5,j(90),{s:.7}); add('braciere',6.5,7.2); add('braciere',9.5,7.2); add('topi',11,3.4,j(180)); add('ossa',4.5,6.5,j(90)); add('barile',13,11.2); }
   return m; }
 
-function genCathedral(p){ const {m,g,add,L,W,H}=base2(p,'neve');
+function genCathedral(p){ const er=(p.opts&&p.opts.erba)||'verde'; const {m,g,add,L,W,H}=base2(p,er); const palT=er==='autunno'?['giallo','arancio','rosso']:['verde'];
   const abside=[...Array(33)].map((_,i)=>{ const a=Math.PI+i*Math.PI/32; return [+(15+5*Math.cos(a)).toFixed(3),+(6+5*Math.sin(a)).toFixed(3)]; });
   const pianta=[[10,36],[10,21],[5,21],[3.6,19.8],[3,18.4],[3,16.6],[3.6,15.2],[5,14],[10,14],...abside,[20,14],[25,14],[26.4,15.2],[27,16.6],[27,18.4],[26.4,19.8],[25,21],[20,21],[20,36]];
   const F=(x,y,w,h,kind,poly)=>({x,y,w,h,kind,dir:'h',poly});
@@ -127,7 +127,7 @@ function genCathedral(p){ const {m,g,add,L,W,H}=base2(p,'neve');
   for(const [x,y] of [[10.35,6.4],[19.65,6.4],[10.35,10.4],[19.65,10.4],[10.35,15.5],[19.65,15.5],[10.35,35.4],[19.65,35.4],[13.4,36.4],[16.6,36.4]])add('torcia',x,y);
   add('statua_guerriero',11.3,38.2,0,{s:1.8}); add('statua_guerriero',18.7,38.2,0,{s:1.8});
   for(const [x,y] of [[1.5,2],[4,1.2],[7,2.5],[2.5,5.5],[6,6.5],[8,9],[2,10],[5,11.5],[23,1.5],[26,2.5],[28.5,5],[23.5,6],[27,9.5],[22.5,10.5],[29,12],[1,14],[1,22],[3.5,24],[6.5,23],[2,28],[5.5,28.5],[7.5,32],[1.5,33],[4,36],[7,38],[1,39],[29,22],[26,24.5],[23,23.5],[28,28],[24,29],[22.5,33],[27.5,33.5],[25,37],[22,38.5],[29,39],[8,26],[22,26.5]])
-    add('albero',x+rnd(-.5,.5),y+rnd(-.5,.5),Math.floor(rnd(0,360)),{s:rnd(.75,1.35),r:55,pal:'verde'});
+    add('albero',x+rnd(-.5,.5),y+rnd(-.5,.5),Math.floor(rnd(0,360)),{s:rnd(.75,1.35),r:55,pal:pick(palT)});
   return m; }
 
 { const prev=generate; generate=function(p,keep){ const pr=p.kind==='building'&&PRESETS.building[p.preset]; if(!pr||pr.tipo!=='fisso')return prev(p,keep);

@@ -22,10 +22,10 @@ function renderArchive(){
   const maps=Object.values(LSget()).sort((a,b)=>(b.saved||0)-(a.saved||0)); const g=$('#mapGrid'); g.innerHTML='';
   updBk(); const add=document.createElement('div'); add.className='tile add'; add.textContent='+ Nuova mappa'; add.onclick=()=>show('new'); g.appendChild(add);
   for(const m of maps){ const t=document.createElement('div'); t.className='tile'; const th=getTh(m.id);
-    t.innerHTML=`<div class="th" style="${th?`background-image:url(${th})`:''}"></div><div class="in"><div class="nm"></div><div class="mt">${m.kind==='building'?'Edificio':'Spazio aperto'} · ${m.w}×${m.h} quadretti · ${LIGHTN[m.light]||''}</div><div class="ac"></div></div>`;
+    t.innerHTML=`<div class="th" style="${th?`background-image:url(${th})`:''}"></div><div class="in"><div class="nm"></div><div class="mt">${m.preset==='panoramica'?'Città / regione · un foglio':(m.kind==='building'?'Edificio':'Spazio aperto')+' · '+m.w+'×'+m.h+' quadretti · '+(LIGHTN[m.light]||'')}</div><div class="ac"></div></div>`;
     t.querySelector('.nm').textContent=m.name;
     const ac=t.querySelector('.ac'); const B=(l,f)=>{ const b=document.createElement('button'); b.className='btn sm'; b.textContent=l; b.onclick=f; ac.appendChild(b); };
-    B('Apri',()=>openEditor(m)); B('Stampa',()=>{ show('print'); $('#prMap').value=m.id; prSelect(); }); B('Duplica',()=>{ const all=LSget(); const c=JSON.parse(JSON.stringify(m)); c.id='m'+Date.now().toString(36); c.name=m.name+' (copia)'; c.saved=Date.now(); all[c.id]=c; LSset(all); const th2=getTh(m.id); if(th2)setTh(c.id,th2); renderArchive(); });
+    B('Apri',()=>openEditor(m)); if(m.cfg)B('Parametri',()=>ctLoad(m)); B('Stampa',()=>{ show('print'); $('#prMap').value=m.id; prSelect(); }); B('Duplica',()=>{ const all=LSget(); const c=JSON.parse(JSON.stringify(m)); c.id='m'+Date.now().toString(36); c.name=m.name+' (copia)'; c.saved=Date.now(); all[c.id]=c; LSset(all); const th2=getTh(m.id); if(th2)setTh(c.id,th2); renderArchive(); });
     B('Esporta',()=>download(new Blob([JSON.stringify(m)],{type:'application/json'}),fname(m.name)+'.mappa.json')); B('Rinomina',()=>{ const n=prompt('Nuovo nome',m.name); if(n){ const all=LSget(); all[m.id].name=n; LSset(all); renderArchive(); } });
     B('Elimina',()=>{ if(confirm('Eliminare «'+m.name+'»? Non si può annullare.')){ const all=LSget(); delete all[m.id]; LSset(all); localStorage.removeItem('mdg_th_'+m.id); renderArchive(); } });
     t.querySelector('.th').onclick=()=>openEditor(m); g.appendChild(t); } }
@@ -92,6 +92,10 @@ function drawWizard(){
     const c=el('button',nm.custom?'on':''); c.append(el('div','','Su misura'),el('small','','scegli tu con − e +'),el('small','',nm.custom?sheetsTxt(nm.w,nm.h):' ')); c.onclick=()=>{ nm.custom=true; drawWizard(); }; d.appendChild(c); B.appendChild(d);
     if(nm.custom){ stepper('Larghezza',nm.w,nm.w+' quadretti',14,42,v=>nm.w=v); stepper('Altezza',nm.h,nm.h+' quadretti',10,30,v=>nm.h=v); }
     B.appendChild(el('p','hint','Un quadretto = 2,54 cm sul foglio = 1,5 m nel gioco.')); }
+  else if(nm.step===2&&nmFissa()&&!nmAuto()&&nm.kind==='outdoor'){ q('Che stagione è?'); big([[false,'☀ Senza neve'],[true,'❄ Inverno']],!!nm.opts.inverno,v=>{ nm.opts.inverno=v; drawWizard(); });
+    if(nm.opts.inverno){ sub('Neve sui tetti e sugli oggetti'); big([[true,'Sì'],[false,'No']],nm.opts.neveEdifici!==false,v=>{ nm.opts.neveEdifici=v; drawWizard(); }); B.appendChild(el('p','hint','Il terreno si copre di neve, il mare e i laghi di ghiaccio.')); }
+    else B.appendChild(el('p','hint','Il terreno di questo luogo è già pronto. Vai avanti.')); }
+  else if(nm.step===2&&nmFissa()&&!nmAuto()&&['cattedrale','castello'].includes(nm.preset)){ q('Che terreno c\'è intorno?'); pick('erba',SOILN.map(([k,n])=>[k,n,MINI['s_'+k]]),nm.preset==='castello'?'terra':'verde'); B.appendChild(el('p','hint','Muri e pavimenti di questo luogo sono già scelti.')); }
   else if(nm.step===2&&nmFissa()&&!nmAuto()){ q('Di cosa è fatto?'); B.appendChild(el('p','hint',nm.kind==='outdoor'?'Il terreno di questo luogo è già pronto. Vai avanti.':'Muri e pavimenti di questo luogo sono già scelti. Potrai cambiare i quadretti nell\'editor.')); }
   else if(nm.step===2){
     if(nm.kind==='outdoor'){ q('Che terreno c\'è?'); pick('erba',SOILN.map(([k,n])=>[k,n,MINI['s_'+k]]),'verde'); }
@@ -153,7 +157,7 @@ function hideSecrets(map){ const m=JSON.parse(JSON.stringify(map)); const hid=m.
     let mat='pietra',bd=1e9; for(const s of W){ const d=Math.hypot((s[0]+s[2])/2-o.x,(s[1]+s[3])/2-o.y); if(d<bd){ bd=d; mat=s[4]||mat; } }
     const a=Math.round((hor?o.x:o.y)-n/2); for(let i=a;i<a+n;i++){ const seg_=hor?[i,line,i+1,line,mat]:[line,i,line,i+1,mat]; if(!W.some(s=>Math.min(s[0],s[2])===seg_[0]&&Math.min(s[1],s[3])===seg_[1]&&Math.max(s[0],s[2])===seg_[2]&&Math.max(s[1],s[3])===seg_[3]))W.push(seg_); } }
   return m; }
-function prInfoText(){ const m=prMap(); if(!m)return; const a=prArea(m); let t;
+function prInfoText(){ const m=prMap(); if(!m)return; if(isCity(m)){ $('#prInfo').textContent='Mappa di città o regione: un solo foglio '+PR.fmt+' in orizzontale (non in scala di gioco).'; $('#prGo').disabled=false; $('#prGo').textContent='Scarica PDF ('+PR.fmt+')'; return; } const a=prArea(m); let t;
   if(PR.mode==='memo')t=`1 foglio ${PR.fmt} con tutta la mappa in piccolo.`;
   else if(!a)t='Trascina sulla mappa per scegliere il pezzo da stampare.';
   else { const p=planSheets(a.w,a.h,$('#prOri').value,PR.fmt),n=p.cols*p.rows; t=`${PR.mode==='sel'?'Selezione':'Mappa'} ${a.w}×${a.h} quadretti (${(a.w*2.54).toFixed(0)}×${(a.h*2.54).toFixed(0)} cm): ${n} ${n===1?'foglio':'fogli'} ${PR.fmt} ${p.land?'in orizzontale':'in verticale'}, scala per miniature.`; }
@@ -173,7 +177,7 @@ function prDraw(){ const m=prMap(); if(!m)return; const box=$('#prPrev'); box.in
     let from=null; const cell=e=>{ const r=cv.getBoundingClientRect(); return [Math.max(0,Math.min(m.w-1,Math.floor((e.clientX-r.left)/r.width*m.w))),Math.max(0,Math.min(m.h-1,Math.floor((e.clientY-r.top)/r.height*m.h)))]; };
     const upd=e=>{ const [x,y]=cell(e); PR.sel={x:Math.min(x,from[0]),y:Math.min(y,from[1]),w:Math.abs(x-from[0])+1,h:Math.abs(y-from[1])+1}; draw(); prInfoText(); };
     cv.onpointerdown=e=>{ from=cell(e); cv.setPointerCapture(e.pointerId); upd(e); }; cv.onpointermove=e=>{ if(from)upd(e); }; cv.onpointerup=cv.onpointercancel=()=>{ from=null; }; } }
-async function prGo(){ const m=prMap(); if(!m)return; const a=prArea(m); if(!a)return; const light=$('#prLight .on').dataset.l; const o={lowInk:$('#prInk').checked,bright:+$('#prBright').value};
+async function prGo(){ const m=prMap(); if(!m)return; if(isCity(m)){ const lg=$('#prLight .on').dataset.l; await busy('Preparo la stampa… (può richiedere un po\')',async p=>{ download(await cityPdf(m,PR.fmt,lg,{lowInk:$('#prInk').checked,bright:+$('#prBright').value,prog:q=>p(q*.9)}),fname(m.name)+' - '+PR.fmt+'.pdf'); }); return; } const a=prArea(m); if(!a)return; const light=$('#prLight .on').dataset.l; const o={lowInk:$('#prInk').checked,bright:+$('#prBright').value};
   const src=$('#prHide').checked?hideSecrets(m):m;
   await busy('Preparo la stampa… (può richiedere un po\')',async p=>{
     if(PR.mode==='memo'){ const pm=planMemo(m.w,m.h,PR.fmt); const big=await renderMap(src,pm.k,{prog:q=>p(q*.9),light}); if(!$('#prHide').checked){ const c=big.getContext('2d'),u=big.width/m.w; c.setTransform(1,0,0,1,0,0); c.filter='none'; c.shadowColor='transparent'; for(const d of m.objects.filter(q=>q.type==='porta_segreta')){ c.fillStyle='#b3261e'; c.beginPath(); c.arc(d.x*u,d.y*u,u*.42,0,Math.PI*2); c.fill(); c.lineWidth=u*.07; c.strokeStyle='#fff'; c.stroke(); c.fillStyle='#fff'; c.font=`bold ${u*.58}px Georgia`; c.textAlign='center'; c.textBaseline='middle'; c.fillText('S',d.x*u,d.y*u+u*.03); } } download(await buildMemoPdf(big,m,pm,o),fname(m.name)+' - promemoria '+PR.fmt+'.pdf'); return; }

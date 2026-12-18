@@ -66,4 +66,4 @@ function getSprite(o,k,shadows=false){
   const pk=K,pr=R; K=k; initTextures(); GL.shadows=shadows; R=mulberry(o.seed||1);
   const cv=newCanvas(ex*2,ey*2),c=ctxOf(cv); c.translate(ex,ey); softOutlines(c); d.draw(c,o);
   GL.shadows=true; K=pk; R=pr; initTextures();
-  e={cv,ex,ey}; spriteCache.set(key,e); if(spriteCache.size>400)spriteCache.delete(spriteCache.keys().next().value); return e; }
+  e={cv,ex,ey}; spriteCache.set(key,e); if(spriteCache.size>900)spriteCache.delete(spriteCache.keys().next().value); return e; }

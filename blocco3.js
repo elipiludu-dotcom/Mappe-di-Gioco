@@ -151,7 +151,7 @@ function pGround(c,W,H,lands){ const w=Math.round(W*K), h=Math.round(H*K);
   g.setTransform(1,0,0,1,0,0); const lw=Math.ceil(w/8), lh=Math.ceil(h/8); const a=document.createElement('canvas'); a.width=lw; a.height=lh; const ag=a.getContext('2d'); ag.filter='blur(14px)'; ag.drawImage(m,0,0,lw,lh); const NEAR=ag.getImageData(0,0,lw,lh).data;
   const out=document.createElement('canvas'); out.width=w; out.height=h; const og=out.getContext('2d'); const im=og.createImageData(w,h), D=im.data;
   const land=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&kind[(y|0)*w+(x|0)]>0;
-  for(let j=0;j<h;j++)for(let i=0;i<w;i++){ const t=kind[j*w+i], x=i/K, y=j/K; let col;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){ const t=kind[j*w+i], x=i/K, y=j/K; let col, dd=0;
     if(t===1){ /* mattoni a spina di pesce */
       const u0=(x+y)*.7071, v0=(y-x)*.7071+4000, U=7.5, cu=Math.floor(u0/U), cv=Math.floor(v0/U), k=(((cu-cv)%4)+4)%4; let bx,by,idx,idy,lx,ly;
       if(k<2){ idx=cu-k; idy=cv; bx=u0-idx*U; by=v0-cv*U; lx=2*U; ly=U; } else { idx=cu; idy=cv-(3-k); bx=u0-cu*U; by=v0-idy*U; lx=U; ly=2*U; }
@@ -169,10 +169,11 @@ function pGround(c,W,H,lands){ const w=Math.round(W*K), h=Math.round(H*K);
       col=Mx([20,66,86],[48,118,118],near*.95+(Fb(x*.008,y*.008,3)-.5)*.7); col=[col[0]+sl*30,col[1]+sl*44,col[2]+sl*48];
       const gl=Sm(.24,.44,sl)*Sm(.46,.68,Fb(x*.025,y*.025,3)); col=Mx(col,[168,204,206],gl*.55);
       /* paramento della banchina visto di scorcio, con fascia bagnata e alghe */
-      let d=0; for(let t_=2;t_<=40;t_+=2)if(land(i,j-t_)){ d=t_; break; }
+      let d=0; for(let t_=2;t_<=40;t_+=2)if(land(i,j-t_)){ d=t_; break; } dd=d;
       if(d){ const f=d/40, bw=26, row=Math.floor(f*3.2), bx=(x+row*11)%bw, r=Hs(Math.floor((x+row*11)/bw),row+Math.floor(y/200)); let s=Mx([58,56,50],[108,100,86],r*.7+Fb(x*.25,y*.25,3)*.6-.2); if(bx<1.4||(f*3.2)%1<.1)s=[28,24,18]; s=Mx(s,[44,70,34],Sm(.35,.75,f+(Fb(x*.2,y*.2)-.5)*.6)); const dk=1-f*.5; col=[s[0]*dk,s[1]*dk,s[2]*dk]; if(f>.9&&Fb(x*.2,y*.5)>.5)col=Mx(col,[176,200,190],.5); }
       else { if(land(i-22,j-52)||land(i-12,j-46))col=[col[0]*.62,col[1]*.66,col[2]*.72]; let near2=0; for(let t_=42;t_<=52;t_+=2)if(land(i,j-t_)){ near2=1; break; } if(near2&&Fb(x*.12,y*.3)>.54)col=Mx(col,[150,188,184],.45); if((land(i-6,j)||land(i+6,j)||land(i,j+6))&&Fb(x*.2,y*.2)>.55)col=Mx(col,[176,200,194],.5); }
       const gr=1+(Hs(i,j)-.5)*.1; col=[col[0]*gr,col[1]*gr,col[2]*gr]; }
+    if(WGROUND)col=winterPort(col,t,x,y,dd,Mx,Sm,Fb,Vn);
     const o=(j*w+i)*4; D[o]=col[0]; D[o+1]=col[1]; D[o+2]=col[2]; D[o+3]=255; }
   og.putImageData(im,0,0); c.drawImage(out,0,0,W,H); }
 /* bordo della banchina: conci squadrati */
@@ -315,10 +316,11 @@ function cityGround(c,W,H){ const w=Math.round(W*K), h=Math.round(H*K); const im
     let col=Mx([142,132,114],[190,180,158],id*.8+nz*.4-.1); if(id>.84)col=Mx(col,[166,138,108],.6); if(id<.12)col=Mx(col,[110,108,102],.6);
     const lit=gap<4?((wx-px)*-.6+(wy-py)*-.8)/(d1+.01)*(1-gap/4):0; col=[col[0]+lit*38,col[1]+lit*36,col[2]+lit*32]; if(gap<1.2)col=[96,84,62];
     const dirt=Sm(.48,.74,Fb(x*.016,y*.016+3,4)); col=Mx(col,[128,108,76],dirt*.6); if(gap<2&&Fb(x*.04,y*.04,3)>.62)col=Mx(col,[92,100,50],.7);
+    if(WGROUND){ const sn=Sm(.26,.5,Fb(x*.03,y*.03,4)*.7+(Fb(x*.25,y*.25,3)-.5)*.45+(gap<2.2?.14:0)); col=Mx(col,Mx([186,202,226],[245,249,253],Sm(.35,.75,Fb(x*.07,y*.07,3))),sn*.9); }
     const g=1+(Ch(i,j)-.5)*.16+(Fb(x*.2,y*.2,3)-.5)*.2; const o=(j*w+i)*4; D[o]=col[0]*g; D[o+1]=col[1]*g; D[o+2]=col[2]*g; D[o+3]=255; }
   c.putImageData(im,0,0); }
 /* aiuole d'erba ai piedi delle case */
-function cityVerge(c,V,seed){ R=mulberry(seed); const rects=V.map(v=>v.r!==undefined?[v.cx-v.r*.8,v.cy-v.r*.8,v.r*1.6,v.r*1.6]:[v.x,v.y,v.w,v.h]);
+function cityVerge(c,V,seed){ if(WGROUND)return; R=mulberry(seed); const rects=V.map(v=>v.r!==undefined?[v.cx-v.r*.8,v.cy-v.r*.8,v.r*1.6,v.r*1.6]:[v.x,v.y,v.w,v.h]);
   const put=(x,y,s)=>rxPut(c,rxTuft(pick([66,74,84,52]),30,pick([30,36,42]),ri(0,5),R()<.3),x,y,rnd(0,TAU),s);
   for(const [x,y,w,h] of rects){ const per=[[x,y,1,0,w,0,-1],[x,y+h+.5,1,0,w,0,1],[x,y,0,1,h,-1,0],[x+w,y,0,1,h,1,0]]; for(const [sx,sy,ux,uy,L,nx,ny] of per){ for(let t=0;t<L;t+=.5){ if(Fb((sx+ux*t)*.5,(sy+uy*t)*.5+seed,3)<.45)continue; const bx=(sx+ux*t)*S, by=(sy+uy*t)*S; c.fillStyle='rgba(66,52,28,.42)'; c.beginPath(); c.ellipse(bx+nx*9,by+ny*9,rnd(11,17),rnd(9,13),0,0,TAU); c.fill(); for(let i=0;i<30;i++)put(bx+rnd(-13,13)+nx*rnd(0,18),by+rnd(-13,13)+ny*rnd(0,18),rnd(.45,1)); } } } }
 function cityLamp(c,x,y,seed){ R=mulberry(seed); mk(c,x*S,y*S,40,40,0,s=>{ s.ell(0,0,7,7,0,0,3,Sn_(seed),{warp:.15}); s.ell(0,0,2.2,2.2,0,3,28,St_(seed,.7),{flat:.08}); s.curTh=7;
@@ -430,11 +432,21 @@ drawObjects=function(c,map,k){ map._fc=null; WEAR=wearOf(map);
 /* ---------- terreni ---------- */
 let BMAP=null;
 { const prevU=renderUnder; renderUnder=async function(map,k,prog){ BMAP=map; return prevU(map,k,prog); }; }
+let WGROUND=false;
+function winterPort(col,t,x,y,d,Mx,Sm,Fb,Vn){ const nA=Fb(x*.012,y*.012,4), nB=Fb(x*.05,y*.05,3), nC=Vn(x*.6,y*.6);
+  if(t===0){ if(d){ const f=d/40, s=Sm(.5,.85,f+(nB-.5)*.5); return Mx(col,[226,234,244],s*.85); }
+    const cr=Math.abs(Fb(x*.02,y*.02+5,4)-.5), cr2=Math.abs(Fb(x*.07+3,y*.07,3)-.5); let ice=Mx([126,158,188],[196,216,234],Sm(.3,.7,nA)); const sn=Sm(.5,.72,nB+(nC-.5)*.2); ice=Mx(ice,[238,243,249],sn*.78);
+    const crack=Math.min(1,Math.max(0,1-cr/.012)*.8+Math.max(0,1-cr2/.008)*.4); ice=Mx(ice,[52,80,106],crack*.62*(1-sn*.6)); const g=1+(nC-.5)*.1; return [ice[0]*g,ice[1]*g,ice[2]*g]; }
+  const s=Sm(.1,.3,nA*.7+nB*.4+(nC-.5)*.25); return Mx(col,Mx([186,202,226],[245,249,253],Sm(.4,.8,nB)),s*.94); }
+function villaggioInverno(c,W,H,g){ drawVecchio(c,W,H,'neve');
+  for(const pts of g.ruts||[]){ const P=smooth(pts); for(const [d,col,lw] of [[-13,'rgba(72,84,112,.26)',8],[13,'rgba(72,84,112,.26)',8],[-13,'rgba(70,58,46,.14)',3],[13,'rgba(70,58,46,.14)',3]]){ c.strokeStyle=col; c.lineWidth=lw; c.lineCap='round'; c.beginPath(); P.forEach((p,i)=>{ const q=P[Math.min(i+1,P.length-1)],o=P[Math.max(i-1,0)]; const tx=q[0]-o[0],ty=q[1]-o[1],n=Math.hypot(tx,ty)||1; const x=p[0]-ty/n*d,y=p[1]+tx/n*d; i?c.lineTo(x,y):c.moveTo(x,y); }); c.stroke(); } } }
 function villaggioBase(c,W,H,g){ drawVecchio(c,W,H,'terra'); c.fillStyle='rgba(120,84,36,.10)'; c.fillRect(0,0,W,H);
   for(const pts of g.ruts||[]){ const P=smooth(pts); for(const d of [-13,13]){ c.strokeStyle='rgba(30,17,5,.30)'; c.lineWidth=7; c.beginPath(); P.forEach((p,i)=>{ const q=P[Math.min(i+1,P.length-1)],o=P[Math.max(i-1,0)]; const tx=q[0]-o[0],ty=q[1]-o[1],n=Math.hypot(tx,ty)||1; const x=p[0]-ty/n*d,y=p[1]+tx/n*d; i?c.lineTo(x,y):c.moveTo(x,y); }); c.stroke(); } }
   const keep=R; const gc=newCanvas(W,H); R=mulberry(5); rxGrass(ctxOf(gc),W,H,RX_GRASS.rigogliosa); (g.lawns||[]).forEach((p,i)=>vLawn(c,{cv:gc,W,H},p,31+i)); R=keep; }
 let drawVecchio=drawBase;
-drawBase=function(c,W,H,kind){ const g=(BMAP&&BMAP.ground)||{};
+drawBase=function(c,W,H,kind){ const g=(BMAP&&BMAP.ground)||{}; const bs=BMAP&&BMAP.opts&&BMAP.opts.base;
+  if(kind==='neve'&&bs==='villaggio')return villaggioInverno(c,W,H,g);
+  if(kind==='neve'&&(bs==='porto'||bs==='citta')){ WGROUND=true; try{ return drawBase(c,W,H,bs); } finally{ WGROUND=false; } }
   if(kind==='villaggio')return villaggioBase(c,W,H,g);
   if(kind==='porto'||kind==='citta'){ const keep=R, pk=K; K=2; const t=newCanvas(W,H), tc=ctxOf(t); R=mulberry(7);
       if(kind==='porto'){ pGround(tc,W,H,g.lands||[]); (g.curbs||[]).forEach(([x0,y0,x1,y1,z],i)=>pCurb(tc,[x0,y0],[x1,y1],11+i,z)); }
@@ -498,6 +510,7 @@ function genCitta(p){ const {m,g,add}=base3(p); const j=(v=8)=>rnd(-v,v);
   for(const [x,y] of [[11.2,4.2],[15.2,6.6],[11.1,12.2],[15.1,16],[11.2,21.6],[15.4,26],[11.4,29],[16,32.6],[4.2,12.2],[23.6,15.2],[24.4,30.4],[6,29.4]])add('c_lampione',x,y);
   return m; }
 { const prev=generate; generate=function(p,keep){ const pr=p.kind==='outdoor'&&PRESETS.outdoor[p.preset]; if(!pr||pr.tipo!=='fisso')return prev(p,keep);
-    const m={villaggio:genVillaggio,porto:genPorto,citta:genCitta}[p.preset](p); m.objects=OBJS; m.opts=Object.assign(m.opts||{},{erba:p.preset,usura:+((p.opts||{}).usura??1)}); return m; }; }
+    const m={villaggio:genVillaggio,porto:genPorto,citta:genCitta}[p.preset](p); m.objects=OBJS; const po=p.opts||{}; m.opts=Object.assign(m.opts||{},{erba:po.inverno?'neve':p.preset,base:p.preset,inverno:!!po.inverno,neveEdifici:po.neveEdifici!==false,usura:+(po.usura??1)}); return m; }; }
 
+window.__ISO=ISOLATI; window.__base3=base3; window.__isolato=isolato;
 })();

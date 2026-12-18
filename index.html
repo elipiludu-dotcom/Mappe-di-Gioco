@@ -71,6 +71,7 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 #panel .seg{margin-bottom:4px}#panel label.hint{display:block;margin:6px 0;font-size:13.5px;color:var(--ink)}
 @media(max-width:900px){.edrow .side{width:215px}.cards{grid-template-columns:repeat(2,1fr)}.steps button{flex-direction:column;gap:2px;font-size:11px}}
 /* nuova mappa a passi */
+.cityw{display:grid;grid-template-columns:430px 1fr;gap:20px;align-items:start}.cityr{position:sticky;top:0}@media(max-width:1000px){.cityw{grid-template-columns:1fr}.cityr{position:static}}
 .wz{display:grid;grid-template-columns:460px 1fr;gap:20px;align-items:start}.wzright{position:sticky;top:0}
 .wsteps{display:flex;gap:6px;margin-bottom:12px}.wsteps button{flex:1;font:inherit;font-size:12px;color:var(--mut);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:6px 2px;cursor:pointer}.wsteps b{display:block;font-size:16px}.wsteps .on{background:var(--gold);color:#fff;border-color:var(--gold)}.wsteps button:disabled{opacity:.45;cursor:default}
 .wq{font:700 21px Georgia,serif;margin:12px 0 8px;color:var(--parch)}.wsub{font-weight:700;margin:14px 0 6px;font-size:14px}
@@ -87,7 +88,7 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 @media(max-width:1000px){.wz{grid-template-columns:1fr}.wzright{position:static}}
 </style></head><body>
 <nav><div class="logo">Mappe<br>di Gioco</div>
-<button data-v="archive" data-i="🗺" class="on">🗺 Le mie mappe</button><button data-v="new" data-i="✚">✚ Nuova mappa</button><button data-v="cut" data-i="✂">✂ Arredi da ritagliare</button><button data-v="print" data-i="🖨">🖨 Stampa</button><button data-v="set" data-i="⚙">⚙ Impostazioni</button></nav>
+<button data-v="archive" data-i="🗺" class="on">🗺 Le mie mappe</button><button data-v="new" data-i="✚">✚ Nuova mappa</button><button data-v="city" data-i="🏰">🏰 Città e regioni</button><button data-v="cut" data-i="✂">✂ Arredi da ritagliare</button><button data-v="print" data-i="🖨">🖨 Stampa</button><button data-v="set" data-i="⚙">⚙ Impostazioni</button></nav>
 <main>
 <section class="view on" id="v-archive"><div class="top"><h2>Le mie mappe</h2><button class="btn pri" onclick="show('new')">+ Nuova mappa</button></div><div id="bkInfo"></div><div class="grid" id="mapGrid"></div></section>
 
@@ -100,6 +101,16 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 <div class="wbar"><button class="btn big" id="bPrevVar" disabled>↩ Variante precedente</button><button class="btn big pri" id="bVar" disabled>🎲 Un'altra variante</button><button class="btn big" id="bKeep">Tieni il fiume, cambia il resto</button></div>
 <div class="wbar"><button class="btn big pri" id="bOpen" disabled>✏️ Apri nell'editor</button><button class="btn big" id="bSaveNew" disabled>💾 Salva</button></div>
 <p class="hint" id="nmInfo"></p></div></div></section>
+
+<section class="view" id="v-city"><div class="top"><h2>Città e regioni</h2><button class="btn" id="ctBlank" title="Un foglio vuoto da disegnare a mano nell'editor">▢ Tela vuota</button></div>
+<p class="hint" style="margin:-8px 0 14px">Mappa panoramica su un solo foglio (A4 o A3). Scegli i parametri, genera, poi ritocca a mano: non è legata alle mappe in scala di gioco.</p>
+<div class="cityw"><div class="cityl"><div class="card"><div class="chips" id="ctTabs" style="margin-bottom:12px"></div><div id="ctBody"></div><div style="margin-top:12px"><button class="btn sm" id="ctReset">Ripristina i valori iniziali</button></div></div></div>
+<div class="cityr"><input type="text" id="ctName" placeholder="Nome della mappa" value="Città" style="width:100%;margin-bottom:10px">
+<div class="prev" id="ctPrev" style="min-height:300px"><div class="hint" style="padding:110px 10px">Scegli i parametri a sinistra, poi premi «Aggiorna anteprima».</div></div>
+<p class="hint" id="ctHint"></p>
+<div class="wbar"><button class="btn big pri" id="ctUpd">↻ Aggiorna anteprima</button><button class="btn big" id="ctVar">🎲 Un'altra variante</button></div>
+<div class="wbar"><button class="btn big" id="ctEdit" disabled>✏️ Ritocca a mano</button><button class="btn big" id="ctSave" disabled>💾 Salva</button></div>
+<div class="wbar"><button class="btn big" id="ctA4" disabled>🖨 PDF A4 (un foglio)</button><button class="btn big" id="ctA3" disabled>🖨 PDF A3 (un foglio)</button></div></div></div></section>
 
 <section class="view" id="v-editor">
 <div class="edmain"><div class="bar"><button class="btn sm" id="bHome">← Le mie mappe</button><input type="text" id="edName" style="width:210px"><span style="flex:1"></span><button class="btn sm" id="bUndo">↶ Annulla</button><button class="btn sm" id="bRedo">↷ Ripeti</button><button class="btn" id="bSave">Salva</button><button class="btn pri" id="bPrint">Stampa…</button></div>
@@ -148,5 +159,7 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 <script src="blocco3.js"></script>
 <script src="blocco4.js"></script>
 <script src="blocco5.js"></script>
-<script src="luoghi.js"></script><script src="app.js"></script><script src="editor.js"></script>
+<script src="inverno.js"></script>
+<script src="pano.js"></script>
+<script src="luoghi.js"></script><script src="app.js"></script><script src="editor.js"></script><script src="citta.js"></script>
 </body></html>

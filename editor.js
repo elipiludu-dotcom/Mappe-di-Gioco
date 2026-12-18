@@ -10,7 +10,7 @@ drawWater=function(c,W,H,wf,pal){ if(!wf.some(f=>f.look))return _drawWaterEnv(c,
 
 /* ---- stato, disegno ---- */
 let ed=null; const SNAP=.5;
-const qualK=m=>Math.max(1,Math.min(2,Math.sqrt(9e6/(m.w*m.h*S*S))));
+const qualK=m=>m.preset==='panoramica'?.4:Math.max(1,Math.min(2,Math.sqrt(9e6/(m.w*m.h*S*S))));
 async function openEditor(map){
   const m=JSON.parse(JSON.stringify(map)); m.opts=m.opts||{}; m.objects=m.objects.filter(o=>OBJ[o.type]);
   ed={map:m,k:qualK(m),zoom:.7,sel:null,tool:'sel',item:null,step:0,sub:{},q:'',undo:[],redo:[],drag:null,dirty:false};
