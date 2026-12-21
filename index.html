@@ -102,8 +102,8 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 <div class="wbar"><button class="btn big pri" id="bOpen" disabled>✏️ Apri nell'editor</button><button class="btn big" id="bSaveNew" disabled>💾 Salva</button></div>
 <p class="hint" id="nmInfo"></p></div></div></section>
 
-<section class="view" id="v-city"><div class="top"><h2>Città e regioni</h2><button class="btn" id="ctBlank" title="Un foglio vuoto da disegnare a mano nell'editor">▢ Tela vuota</button></div>
-<div class="wz"><div class="wzleft">
+<section class="view" id="v-city"><div class="top"><h2>Città e regioni</h2><div class="wbar" style="margin:0"><button class="btn pri" id="tabC">Città o villaggio</button><button class="btn" id="tabR">Regione</button></div><button class="btn" id="ctBlank" title="Un foglio vuoto da disegnare a mano nell'editor">▢ Tela vuota</button></div>
+<div id="ctBox"><div class="wz"><div class="wzleft">
 <div id="ctWiz"><div class="wsteps" id="ctSteps"></div><div id="ctBody"></div>
 <div class="wnav"><button class="btn big" id="ctBack">← Indietro</button><button class="btn pri big" id="ctNext">Avanti →</button></div>
 <button class="wgo" id="ctGo">✨ Genera la mappa</button>
@@ -115,8 +115,27 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 <div class="wsub">Poi</div><div class="wbar"><button class="btn big" id="ctEdit">✏️ Ritocca a mano</button><button class="btn big" id="ctSave">💾 Salva</button></div>
 <div class="wbar"><button class="btn big" id="ctA4">🖨 PDF A4 (un foglio)</button><button class="btn big" id="ctA3">🖨 PDF A3 (un foglio)</button></div>
 <p class="hint" style="margin-top:12px">Ogni quadretto della griglia vale 5 piedi (1,5 m), solo come riferimento. Nell'editor puoi spostare, togliere e aggiungere pezzi e tracciare sentieri e fiumi.</p></div>
-</div><div class="wzright"><div class="prev" id="ctPrev" style="min-height:300px"></div></div></div></section>
+</div><div class="wzright"><div class="prev" id="ctPrev" style="min-height:300px"></div></div></div></div>
+<div id="rgBox" style="display:none"><div class="wz"><div class="wzleft">
+<div id="rgWiz"><div class="wsteps" id="rgSteps"></div><div id="rgBody"></div>
+<div class="wnav"><button class="btn big" id="rgBack">← Indietro</button><button class="btn pri big" id="rgNext">Avanti →</button></div>
+<button class="wgo" id="rgGo">✨ Genera la regione</button>
+<p class="hint" style="margin-top:12px"><b>Prima:</b> scegli nei passi 1-6 e premi «Genera». <b>Dopo:</b> varianti, salvataggio e stampa su un solo foglio.</p>
+<button class="btn sm" id="rgReset" style="margin-top:6px">Ricomincia da capo</button></div>
+<div id="rgAfter" style="display:none"><div class="wq">La tua regione è pronta</div><p class="hint">Se non ti convince, fanne un'altra variante o torna ai passi per cambiare le scelte. Poi salva e stampa.</p>
+<input type="text" id="rgName" value="Regno di Valdoria" placeholder="Nome della mappa" style="width:100%;margin:8px 0">
+<div class="wbar"><button class="btn big pri" id="rgVar">🎲 Un'altra variante</button><button class="btn big" id="rgChange">← Cambia le scelte</button></div>
+<div class="wsub">Poi</div><div class="wbar"><button class="btn big pri" id="rgEdit">✏️ Ritocca a mano</button><button class="btn big" id="rgSave">💾 Salva</button></div>
+<div class="wbar"><button class="btn big" id="rgA4">🖨 PDF A4 (un foglio)</button><button class="btn big" id="rgA3">🖨 PDF A3 (un foglio)</button></div>
+<p class="hint" style="margin-top:12px">È una mappa panoramica, non in scala di gioco. Salvata, si rifà identica dal suo archivio. Il ritocco a mano dei singoli elementi non c'è ancora in questa versione.</p></div>
+</div><div class="wzright"><div class="prev" id="rgPrev" style="min-height:300px"></div></div></div></div></section>
 
+
+<section class="view" id="v-regedit"><div class="top"><button class="btn sm" id="reBack">← Le mie mappe</button><input type="text" id="reName" style="width:240px" placeholder="Nome della mappa"><span style="flex:1"></span><button class="btn sm" id="reUndo">↶ Annulla</button><button class="btn sm" id="reRedo">↷ Ripeti</button><button class="btn pri" id="reSave">💾 Salva</button></div>
+<div style="display:flex;gap:16px;align-items:flex-start"><div id="rePanel" style="width:300px;flex:none"></div>
+<div style="flex:1;min-width:0"><div class="wbar" style="margin:0 0 8px"><button class="btn sm" id="reZo">−</button><button class="btn sm" id="reZf">Tutta la mappa</button><button class="btn sm" id="reZi">+</button></div>
+<div id="reStage" style="overflow:auto;max-height:calc(100vh - 150px);border:1px solid #d9ccb2;border-radius:12px;background:#e8dcc2"><div id="reWrap" style="position:relative;width:100%"><div id="reCvBox"></div><canvas id="reOv" style="position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;cursor:crosshair"></canvas></div></div></div></div>
+<style>#rePanel .card{background:#fffdf7;border:1px solid #e2d6bd;border-radius:12px;padding:12px;margin-bottom:12px}#rePanel .card h3{margin:0 0 8px;font-size:14px;color:#8a5a2c}#rePanel .edg{display:grid;gap:8px;border:0;padding:0}#rePanel .edg .btn{display:flex;align-items:center;justify-content:center;text-align:center;padding:9px 6px;width:auto;height:auto;flex-direction:row;font-size:13px}#rePanel .on2{background:#f1e2c8;border-color:#9a6a3c}</style></section>
 <section class="view" id="v-editor">
 <div class="edmain"><div class="bar"><button class="btn sm" id="bHome">← Le mie mappe</button><input type="text" id="edName" style="width:210px"><span style="flex:1"></span><button class="btn sm" id="bUndo">↶ Annulla</button><button class="btn sm" id="bRedo">↷ Ripeti</button><button class="btn" id="bSave">Salva</button><button class="btn pri" id="bPrint">Stampa…</button></div>
 <div class="steps" id="steps"></div>
@@ -166,5 +185,5 @@ input[type=range]{flex:1.4;accent-color:var(--gold)}input[type=text],input[type=
 <script src="blocco5.js"></script>
 <script src="inverno.js"></script>
 <script src="pano.js"></script>
-<script src="luoghi.js"></script><script src="app.js"></script><script src="editor.js"></script><script src="citta.js"></script>
+<script src="luoghi.js"></script><script src="app.js"></script><script src="editor.js"></script><script src="citta.js"></script><script src="regione.js"></script>
 </body></html>
